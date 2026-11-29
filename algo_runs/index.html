@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>72 Coding, System &amp; File-I/O Patterns — Visual Studio</title>
+  <link rel="stylesheet" href="./src/styles/hud.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation & Pattern Explorer -->
+    <aside class="sidebar" data-augmented-ui="tl-clip br-clip border">
+      <div class="brand-header">
+        <div class="brand-eyebrow">ALGO_RUNS // PATTERN MATRIX</div>
+        <h1 class="brand-title">76 Visual Patterns</h1>
+        <div class="brand-sub">Two.js &bull; PixiJS &bull; Anime.js &bull; lil-gui</div>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          id="pattern-search"
+          type="search"
+          placeholder="Search pattern, trigger phrase, or use case..."
+          autocomplete="off"
+        />
+        <label class="quiz-toggle">
+          <input id="quiz-mode" type="checkbox" />
+          <span>Quiz Mode (Hide Names)</span>
+        </label>
+      </div>
+
+      <div id="tier-pills" class="tier-pills"></div>
+
+      <div id="pattern-count" class="pattern-count">Showing 76 of 76 patterns</div>
+      <div id="pattern-list" class="pattern-list"></div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <main class="workspace">
+      <!-- Top Pattern Header HUD -->
+      <header class="stage-header" data-augmented-ui="tl-clip tr-clip border">
+        <div class="header-left">
+          <div class="badges-row">
+            <span id="hud-tier" class="tier-badge">TIER</span>
+            <span id="hud-engine" class="engine-badge">ENGINE</span>
+            <span id="hud-archetype" class="arch-badge">ARCHETYPE</span>
+          </div>
+          <h2 id="hud-title" class="hud-title">Select a pattern</h2>
+          <p id="hud-mental" class="hud-mental"></p>
+        </div>
+        <div class="header-right">
+          <div class="io-card" data-augmented-ui="tl-clip br-clip border">
+            <div class="io-label">INPUT &rarr; OUTPUT</div>
+            <div id="hud-io" class="io-value"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dual-Engine Interactive Stage -->
+      <section class="stage-frame" data-augmented-ui="tl-clip br-clip border">
+        <div id="stage-status" class="stage-status">Ready</div>
+        <div id="gui-dock" class="gui-dock"></div>
+        <div id="two-stage" class="render-layer"></div>
+        <div id="pixi-stage" class="render-layer"></div>
+      </section>
+
+      <!-- Bottom Trigger Phrases, Use Cases & References Deck -->
+      <footer class="info-deck">
+        <div class="info-panel" data-augmented-ui="tl-clip br-clip border">
+          <div class="panel-title">PLAIN-LANGUAGE TRIGGERS</div>
+          <div id="hud-triggers" class="trigger-chips"></div>
+        </div>
+
+        <div class="info-panel" data-augmented-ui="tl-clip br-clip border">
+          <div class="panel-title">REAL-WORLD USE CASES &amp; PROBLEMS</div>
+          <ul id="hud-usecases" class="usecase-list"></ul>
+        </div>
+
+        <div class="info-panel" data-augmented-ui="tl-clip br-clip border">
+          <div class="panel-title">LEARN MORE &amp; REFERENCES</div>
+          <div id="hud-refs" class="ref-links"></div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

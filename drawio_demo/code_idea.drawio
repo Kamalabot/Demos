@@ -1,6 +1,6 @@
 <mxfile host="Electron" pages="3">
   <diagram name="Page-1" id="DWw5CK1-TkD-glo70rAh">
-    <mxGraphModel dx="1271" dy="1639" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1493" dy="1804" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -243,6 +243,109 @@
         </mxCell>
         <mxCell id="PYKZX7Pdessm-jOOuSRb-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=24;" value="Stack of 2 Cols" vertex="1">
           <mxGeometry height="66" width="140" x="895" y="414" as="geometry" />
+        </mxCell>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-6" edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-3" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=light-dark(#000000,#FF8317);strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;" target="hVNUXRzKvW2tgAZER95R-5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=26;" value="What someone learning to code has to do now?" vertex="1">
+          <mxGeometry height="121" width="200" x="565" y="-793" as="geometry" />
+        </mxCell>
+        <UserObject label="" tags="arrows" id="hVNUXRzKvW2tgAZER95R-8">
+          <mxCell edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-4" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=light-dark(#000000,#FF8317);strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;" target="hVNUXRzKvW2tgAZER95R-7">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tags="arrows" id="hVNUXRzKvW2tgAZER95R-10">
+          <mxCell edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-4" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=light-dark(#000000,#FF8317);strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;" target="hVNUXRzKvW2tgAZER95R-9">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tags="arrows" id="hVNUXRzKvW2tgAZER95R-12">
+          <mxCell edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-4" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.25;entryY=0;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FF8317);strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;" target="hVNUXRzKvW2tgAZER95R-11">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="How to get a job when it looks like AI can do everything ???" id="hVNUXRzKvW2tgAZER95R-4">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=40;treeFolding=1;" vertex="1">
+            <mxGeometry height="219" width="320" x="1594" y="-819" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=30;fontFamily=Helvetica;fontColor=default;gradientColor=none;" value="Not many will be even thinking???" vertex="1">
+          <mxGeometry height="80" width="250" x="540" y="-584" as="geometry" />
+        </mxCell>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-16" edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-7" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2D7600;strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;fillColor=#60a917;" target="hVNUXRzKvW2tgAZER95R-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-25" edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-7" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=light-dark(#000000,#FF8317);strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;" target="hVNUXRzKvW2tgAZER95R-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="Be Ready to AUTOMATE ANY work" tags="one" id="hVNUXRzKvW2tgAZER95R-7">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=28;fontFamily=Helvetica;fontColor=default;gradientColor=none;treeFolding=1;" vertex="1">
+            <mxGeometry height="110" width="236" x="1235" y="-459" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Ability to read &amp;amp; &lt;br&gt;UNDERSTAND code fluently" tags="two" id="hVNUXRzKvW2tgAZER95R-9">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=34;fontFamily=Helvetica;fontColor=default;gradientColor=none;treeFolding=1;" vertex="1">
+            <mxGeometry height="130" width="250" x="1629" y="-449" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-18" edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-11" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2D7600;strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;fillColor=#60a917;" target="hVNUXRzKvW2tgAZER95R-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="Having idea on how any PROBLEM can be solved with code&amp;nbsp;" tags="three" id="hVNUXRzKvW2tgAZER95R-11">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=29;fontFamily=Helvetica;fontColor=default;gradientColor=none;treeFolding=1;" vertex="1">
+            <mxGeometry height="119" width="272" x="2019" y="-443.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Must have done the work manually ATLEAST ONCE" tags="answer" id="hVNUXRzKvW2tgAZER95R-13">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=28;fontFamily=Helvetica;fontColor=default;gradientColor=none;" vertex="1">
+            <mxGeometry height="110" width="236" x="1169" y="-120" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Must have read and maintains a library of solutions to problems" tags="answer" id="hVNUXRzKvW2tgAZER95R-14">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=28;fontFamily=Helvetica;fontColor=default;gradientColor=none;" vertex="1">
+            <mxGeometry height="110" width="278" x="2068" y="-118" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Practice looking at the code as WORK DONE BY functions, classes and objects" tags="answer" id="hVNUXRzKvW2tgAZER95R-15">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=25;fontFamily=Helvetica;fontColor=default;gradientColor=none;" vertex="1">
+            <mxGeometry height="130" width="255" x="1626" y="-118" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-17" edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-9" style="edgeStyle=none;shape=connector;rounded=0;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.47;entryY=0.017;entryDx=0;entryDy=0;entryPerimeter=0;strokeColor=#2D7600;strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;fillColor=#60a917;" target="hVNUXRzKvW2tgAZER95R-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="" tags="rect" id="hVNUXRzKvW2tgAZER95R-19">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=84;fontColor=default;autosizeText=1;fillColor=none;gradientColor=none;strokeWidth=3;strokeColor=light-dark(#000000,#3EFF40);" vertex="1" visible="0">
+            <mxGeometry height="112" width="272" x="1212" y="-120" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tags="rect" id="hVNUXRzKvW2tgAZER95R-20">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=84;fontColor=default;autosizeText=1;fillColor=none;gradientColor=none;strokeWidth=3;strokeColor=light-dark(#000000,#3EFF40);" vertex="1" visible="0">
+            <mxGeometry height="118" width="272" x="1617.5" y="-112" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tags="rect" id="hVNUXRzKvW2tgAZER95R-21">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=84;fontColor=default;autosizeText=1;fillColor=none;gradientColor=none;strokeWidth=3;strokeColor=light-dark(#000000,#3EFF40);" vertex="1" visible="0">
+            <mxGeometry height="118" width="272" x="2039" y="-118" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Including ones own work" tags="one" id="hVNUXRzKvW2tgAZER95R-24">
+          <mxCell parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#2D7600;fillColor=#60a917;align=center;verticalAlign=middle;rounded=0;autosizeText=1;fontSize=35;fontFamily=Helvetica;fontColor=light-dark(#FFFFFF,#FFD966);" vertex="1">
+            <mxGeometry height="110" width="236" x="1398" y="-280" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-26" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontFamily=Helvetica;fontSize=64;fontColor=light-dark(#000000,#34FF31);autosizeText=1;" value="AGREE???" vertex="1">
+          <mxGeometry height="85" width="348" x="1326" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hVNUXRzKvW2tgAZER95R-27" edge="1" parent="1" source="hVNUXRzKvW2tgAZER95R-24" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;shape=flexArrow;rounded=1;startSize=8;endSize=8;sketch=0;strokeColor=light-dark(#000000,#FF8317);strokeWidth=5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=classic;fillColor=light-dark(#FFFFFF,#502480);dashed=1;dashPattern=8 8;flowAnimation=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="hVNUXRzKvW2tgAZER95R-26" value="">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points">
+              <mxPoint x="1572.97" y="-117.28" />
+            </Array>
+            <mxPoint x="1508.14" y="-289.69" as="sourcePoint" />
+            <mxPoint x="1302" y="-561" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

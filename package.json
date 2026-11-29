@@ -1,0 +1,22 @@
+{
+  "name": "demos-algo-runs-patterns",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive 72-Pattern Algorithm, Data, System & File-I/O Visualizer powered by Two.js, PixiJS, Anime.js, lil-gui, and Augmented UI.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "animejs": "^4.5.0",
+    "augmented-ui": "^2.0.0",
+    "lil-gui": "^0.21.0",
+    "pixi.js": "^8.23.0",
+    "two.js": "^0.8.24"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

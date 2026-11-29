@@ -1,5 +1,58 @@
 # Algorithm Visualizer Suite: `algo_runs`
 
+This directory contains **two** complementary suites:
+1. **Interactive 76-Pattern Web Visualizer (`npx vite`)** — Two.js, PixiJS v8, Anime.js v4, `lil-gui`, and `augmented-ui` HUD covering 6 tiers (including **File-Based I/O, Streaming Extraction & Part-by-Part Patching**).
+2. **Python DearCyGui Explainers (`algo00.py` – `algo02.py`)** — GPU-accelerated desktop algorithm visualizations.
+
+---
+
+## Interactive 76-Pattern Web Visualizer (`npx vite`)
+
+### How to Run (Windows `cmd.exe`)
+
+From the repository root `D:\gitFolders\Demos\`:
+
+```cmd
+npm install
+```
+
+Start the Vite dev server (configured via `vite.config.js` with `root: 'algo_runs'`):
+
+```cmd
+npx vite
+```
+
+Open the local URL printed by Vite (default `http://localhost:5173`).
+
+To verify a production bundle build without running the server:
+
+```cmd
+npx vite build
+```
+
+### Open Source Stack
+
+| Package | Open Source Status | Active Development Status | Purpose |
+| :--- | :--- | :--- | :--- |
+| `vite` (`^8.4.0`) | Open Source (MIT) | Actively maintained | ESM dev server & production bundler |
+| `pixi.js` (`^8.23.0`) | Open Source (MIT) | Actively maintained | WebGL/Canvas2D engine for sequences, graphs, DP, File I/O & systems |
+| `two.js` (`^0.8.24`) | Open Source (MIT) | Actively maintained | 2D vector pipelines for Tier 1 data transformations |
+| `animejs` (`^4.5.0`) | Open Source (MIT) | Actively maintained | Smooth pointer glides, staggered capsules, & packet choreography |
+| `lil-gui` (`^0.21.0`) | Open Source (MIT) | Actively maintained | Live per-pattern controls (`Play/Pause`, `Step`, `Speed`, pattern variables) |
+| `augmented-ui` (`^2.0.0`) | Open Source (MIT) | Stable | Clipped futuristic HUD framing |
+
+### 6 Pattern Tiers (76 Visual Patterns)
+* **Tier 1 — Data Transform (12 patterns, Two.js):** `Map`, `Filter`, `Reduce`, `Group By`, `Hash Join`, `Set Ops`, `Flatten`, `Sort`, `Zip`, `Partition`, `Pivot`, `Deduplicate`.
+* **Tier 2 — Sequence & Array (17 patterns, PixiJS):** `Two Pointers`, `In-Place Write`, `Sliding Window (Fixed/Dynamic)`, `Prefix Sum`, `Difference Array`, `Fast & Slow`, `Intervals`, `Sweep Line`, `Monotonic Stack/Deque`, `Binary Search` variants, `Kadane`, `Cyclic Sort`.
+* **Tier 3 — Graph, Tree & Heap (15 patterns, PixiJS):** `Frequency Map Histogram`, `Top-K Heap`, `Two Heaps`, `BFS`, `Multi-Source BFS`, `DFS`, `Cycle Detection`, `Topological Sort`, `Dijkstra`, `Bellman-Ford`, `A*`, `Union-Find`, `Kruskal MST`, `Trie`, `BST/LCA`.
+* **Tier 4 — DP & Optimization (11 patterns, PixiJS):** `Backtracking`, `Constraint Pruning`, `1D/2D DP`, `0/1 & Unbounded Knapsack`, `LCS / Edit Distance`, `Greedy`, `Bitmask`, `Divide & Conquer`.
+* **Tier 5 — File I/O, Streaming Extraction & Part-by-Part Patching (15 patterns, PixiJS):** `JSON Key-Path Dict Patch`, `XML Tag/Attr Editor`, `Text/.env/INI Key-Value Sync`, `CSV DictReader Row Mutate`, `Chunked Buffered Reader`, `Line/Delimiter Extractor`, `Multi-Line Block Extractor`, `In-Place Binary Seek & Patch`, `Atomic .tmp Rewrite`, `Marker/AST Span Patcher`, `mmap Window`, `Content-Defined Chunking (CDC)`, `External K-Way Merge Sort`, `WAL & Compaction`, `Columnar Byte-Range Projection`.
+* **Tier 6 — Control & Systems (6 patterns, PixiJS):** `FSM`, `Multi-Stage Pipeline`, `Producer-Consumer Queue + Backpressure`, `Observer / Pub-Sub`, `LRU Cache`, `Token Bucket Rate Limiter`.
+
+---
+
+## Python DearCyGui Explainers (`algo00.py` – `algo02.py`)
+
 A collection of creative, GPU-accelerated algorithm explainers built in Python with **[DearCyGui](https://github.com/hoffstadt/DearPyGui)**.
 
 ---
