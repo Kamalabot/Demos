@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -9,5 +10,11 @@ export default defineConfig({
   build: {
     outDir: '../dist/algo_runs',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'algo_runs/index.html'),
+        playground: resolve(__dirname, 'algo_runs/playground.html'),
+      },
+    },
   },
 });

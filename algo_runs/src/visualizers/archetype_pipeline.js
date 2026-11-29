@@ -73,6 +73,12 @@ export function createPipelineVisualizer({ two, width, height, pattern, params }
   const rightX = Math.min(width - 115, width * 0.84);
 
   // Column labels
+  two.makeText(`SCENARIO: ${pattern.exampleInput} -> ${pattern.exampleOutput}`, width * 0.5, height - 22, {
+    family: 'JetBrains Mono, monospace',
+    size: 11,
+    weight: 600,
+    fill: '#fbbf24',
+  });
   two.makeText('INPUT STREAM', leftX, 34, { family: 'JetBrains Mono, monospace', size: 12, weight: 700, fill: '#38bdf8' });
   two.makeText(`STAGE: ${pattern.name.split('(')[0].trim().toUpperCase()}`, midX, 34, { family: 'JetBrains Mono, monospace', size: 12, weight: 700, fill: '#a78bfa' });
   two.makeText('OUTPUT / SINK', rightX, 34, { family: 'JetBrains Mono, monospace', size: 12, weight: 700, fill: '#34d399' });

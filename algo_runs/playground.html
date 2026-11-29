@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pattern &amp; Data Structure Playground (/playground.html)</title>
+  <link rel="stylesheet" href="./src/styles/hud.css" />
+  <style>
+    .pg-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+      height: 100vh;
+      padding: 12px;
+    }
+    .pg-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: var(--bg-panel);
+      --aug-border-bg: var(--border-accent);
+      --aug-border-all: 1.5px;
+      --aug-tl: 12px;
+      --aug-br: 12px;
+    }
+    .pg-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+    .pg-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: var(--bg-panel);
+      min-height: 0;
+      overflow-y: auto;
+      --aug-border-bg: var(--border-dim);
+      --aug-border-all: 1.5px;
+      --aug-tl: 14px;
+      --aug-br: 14px;
+    }
+    .pg-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pg-btn {
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .pg-btn:hover { background: rgba(56, 189, 248, 0.28); }
+    .pg-btn.warn { border-color: var(--accent-rose); background: rgba(251, 113, 133, 0.14); }
+    .pg-ds-box {
+      min-height: 210px;
+      padding: 12px;
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .pg-assoc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body data-theme="sci-fi">
+  <div class="pg-shell">
+    <header class="pg-topbar" data-augmented-ui="tl-clip br-clip border">
+      <div>
+        <div class="brand-eyebrow">INTERACTIVE VISUAL &amp; DATA STRUCTURE PLAYGROUND (/playground.html)</div>
+        <h1 class="brand-title" style="margin:2px 0 0;font-size:18px;">Live DS Sandbox + Visual Pattern Tweaker</h1>
+      </div>
+      <div class="pg-btn-row">
+        <select id="pg-theme" class="theme-select">
+          <option value="sci-fi">Sci-Fi HUD</option>
+          <option value="fantasy">Fantasy Quest</option>
+          <option value="fun">Arcade Fun</option>
+        </select>
+        <a href="./index.html" class="playground-link">&larr; Main 76-Pattern Studio</a>
+      </div>
+    </header>
+
+    <div class="pg-grid">
+      <!-- Left: Interactive Data Structure Lab -->
+      <section class="pg-card" data-augmented-ui="tl-clip br-clip border">
+        <div class="panel-title">1. PICK A LIVE DATA STRUCTURE TO PLAY WITH</div>
+        <div id="ds-tabs" class="pg-btn-row">
+          <button class="pg-btn" data-ds="queue">Queue (FIFO)</button>
+          <button class="pg-btn" data-ds="stack">Stack (LIFO)</button>
+          <button class="pg-btn" data-ds="ll">Linked List (LL)</button>
+          <button class="pg-btn" data-ds="dll">Doubly LL (DLL)</button>
+          <button class="pg-btn" data-ds="dict">Dict / HashMap</button>
+          <button class="pg-btn" data-ds="graph">Diff-Graph</button>
+        </div>
+
+        <div class="pg-btn-row">
+          <button id="ds-add" class="pg-btn">+ Add / Push / Enqueue</button>
+          <button id="ds-rem" class="pg-btn warn">- Remove / Pop / Dequeue</button>
+        </div>
+
+        <div id="pg-ds-stage" class="pg-ds-box"></div>
+
+        <div class="panel-title">LINKED PATTERNS USING THIS DATA STRUCTURE (CLICK TO OPEN)</div>
+        <div id="pg-linked-patterns" class="pg-assoc-list"></div>
+      </section>
+
+      <!-- Right: All-Pattern Archetype Preview + lil-gui Tweaker -->
+      <section class="stage-frame" data-augmented-ui="tl-clip br-clip border">
+        <div style="position:absolute;top:10px;left:14px;z-index:20;display:flex;gap:8px;align-items:center;">
+          <select id="pg-pattern-select" class="theme-select" style="max-width:340px;"></select>
+          <a id="pg-open-main" href="./index.html" class="playground-link">Open in Studio ↗</a>
+        </div>
+        <div id="pg-gui-dock" class="gui-dock"></div>
+        <div id="pg-status" class="stage-status">Pick any pattern or DS operation to experiment</div>
+        <div id="pg-two" class="render-layer"></div>
+        <div id="pg-pixi" class="render-layer"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./src/playground.js"></script>
+</body>
+</html>

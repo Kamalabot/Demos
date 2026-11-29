@@ -3,24 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>72 Coding, System &amp; File-I/O Patterns — Visual Studio</title>
+  <title>76 Coding, System &amp; File-I/O Patterns — Interactive Studio</title>
   <link rel="stylesheet" href="./src/styles/hud.css" />
 </head>
-<body>
+<body data-theme="sci-fi">
   <div class="app-shell">
     <!-- Left Navigation & Pattern Explorer -->
     <aside class="sidebar" data-augmented-ui="tl-clip br-clip border">
       <div class="brand-header">
-        <div class="brand-eyebrow">ALGO_RUNS // PATTERN MATRIX</div>
-        <h1 class="brand-title">76 Visual Patterns</h1>
-        <div class="brand-sub">Two.js &bull; PixiJS &bull; Anime.js &bull; lil-gui</div>
+        <div class="brand-top-row">
+          <div class="brand-eyebrow" id="brand-eyebrow">ALGO_RUNS // PATTERN MATRIX</div>
+          <select id="theme-select" class="theme-select" title="Switch UI Style">
+            <option value="sci-fi">Sci-Fi HUD</option>
+            <option value="fantasy">Fantasy Quest</option>
+            <option value="fun">Arcade Fun</option>
+          </select>
+        </div>
+        <h1 class="brand-title" id="brand-title">76 Visual Patterns</h1>
+        <div class="brand-sub-row">
+          <span class="brand-sub">Two.js &bull; PixiJS &bull; Anime.js</span>
+          <a href="./playground.html" class="playground-link" title="Open dedicated Playground URL to tweak all visual archetypes & data structures">Playground Studio ↗</a>
+        </div>
       </div>
 
       <div class="search-wrap">
         <input
           id="pattern-search"
           type="search"
-          placeholder="Search pattern, trigger phrase, or use case..."
+          placeholder="Search pattern, queue, stack, AI, DB, JSON..."
           autocomplete="off"
         />
         <label class="quiz-toggle">
@@ -42,15 +52,15 @@
         <div class="header-left">
           <div class="badges-row">
             <span id="hud-tier" class="tier-badge">TIER</span>
+            <span id="hud-ds" class="ds-badge">DATA STRUCTURE</span>
             <span id="hud-engine" class="engine-badge">ENGINE</span>
-            <span id="hud-archetype" class="arch-badge">ARCHETYPE</span>
           </div>
           <h2 id="hud-title" class="hud-title">Select a pattern</h2>
           <p id="hud-mental" class="hud-mental"></p>
         </div>
         <div class="header-right">
           <div class="io-card" data-augmented-ui="tl-clip br-clip border">
-            <div class="io-label">INPUT &rarr; OUTPUT</div>
+            <div class="io-label">REAL SCENARIO (INPUT &rarr; OUTPUT)</div>
             <div id="hud-io" class="io-value"></div>
           </div>
         </div>
@@ -60,25 +70,68 @@
       <section class="stage-frame" data-augmented-ui="tl-clip br-clip border">
         <div id="stage-status" class="stage-status">Ready</div>
         <div id="gui-dock" class="gui-dock"></div>
+        <aside id="ds-side-panel" class="ds-side-panel" data-augmented-ui="tl-clip br-clip border"></aside>
         <div id="two-stage" class="render-layer"></div>
         <div id="pixi-stage" class="render-layer"></div>
       </section>
 
-      <!-- Bottom Trigger Phrases, Use Cases & References Deck -->
-      <footer class="info-deck">
-        <div class="info-panel" data-augmented-ui="tl-clip br-clip border">
-          <div class="panel-title">PLAIN-LANGUAGE TRIGGERS</div>
-          <div id="hud-triggers" class="trigger-chips"></div>
+      <!-- Bottom Tabbed Explanation, Tech-Bridge & Use-Case Deck -->
+      <footer class="info-deck" data-augmented-ui="tl-clip br-clip border">
+        <div class="deck-tabs">
+          <button class="deck-tab active" data-tab="explain">Deep Explanation &amp; Triggers</button>
+          <button class="deck-tab" data-tab="bridge">DS Link: File &bull; DB &bull; Web &bull; AI</button>
+          <button class="deck-tab" data-tab="cases">Real-World Problems &amp; Links</button>
         </div>
 
-        <div class="info-panel" data-augmented-ui="tl-clip br-clip border">
-          <div class="panel-title">REAL-WORLD USE CASES &amp; PROBLEMS</div>
-          <ul id="hud-usecases" class="usecase-list"></ul>
+        <div id="tab-explain" class="deck-body active">
+          <div class="explain-grid">
+            <div>
+              <div class="panel-title">HOW IT WORKS &amp; WHY IT MATTERS</div>
+              <p id="hud-full-explain" class="full-explain-text"></p>
+            </div>
+            <div>
+              <div class="panel-title">PLAIN-LANGUAGE TRIGGERS</div>
+              <div id="hud-triggers" class="trigger-chips"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="info-panel" data-augmented-ui="tl-clip br-clip border">
-          <div class="panel-title">LEARN MORE &amp; REFERENCES</div>
-          <div id="hud-refs" class="ref-links"></div>
+        <div id="tab-bridge" class="deck-body">
+          <div class="bridge-grid">
+            <div class="bridge-card">
+              <div class="bridge-tag tag-file">FILE &amp; STORAGE</div>
+              <p id="bridge-file"></p>
+            </div>
+            <div class="bridge-card">
+              <div class="bridge-tag tag-db">DATABASES</div>
+              <p id="bridge-db"></p>
+            </div>
+            <div class="bridge-card">
+              <div class="bridge-tag tag-web">WEB &amp; APIS</div>
+              <p id="bridge-web"></p>
+            </div>
+            <div class="bridge-card">
+              <div class="bridge-tag tag-ai">AI &amp; ML TECH</div>
+              <p id="bridge-ai"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-cases" class="deck-body">
+          <div class="cases-grid-3">
+            <div>
+              <div class="panel-title">REAL-WORLD USE CASES</div>
+              <ul id="hud-usecases" class="usecase-list"></ul>
+            </div>
+            <div>
+              <div class="panel-title">ASSOCIATED PATTERN BACKLINKS</div>
+              <div id="hud-associated" class="assoc-chips"></div>
+            </div>
+            <div>
+              <div class="panel-title">WHERE TO LEARN MORE</div>
+              <div id="hud-refs" class="ref-links"></div>
+            </div>
+          </div>
         </div>
       </footer>
     </main>

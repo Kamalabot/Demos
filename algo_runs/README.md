@@ -47,7 +47,17 @@ npx vite build
 * **Tier 3 — Graph, Tree & Heap (15 patterns, PixiJS):** `Frequency Map Histogram`, `Top-K Heap`, `Two Heaps`, `BFS`, `Multi-Source BFS`, `DFS`, `Cycle Detection`, `Topological Sort`, `Dijkstra`, `Bellman-Ford`, `A*`, `Union-Find`, `Kruskal MST`, `Trie`, `BST/LCA`.
 * **Tier 4 — DP & Optimization (11 patterns, PixiJS):** `Backtracking`, `Constraint Pruning`, `1D/2D DP`, `0/1 & Unbounded Knapsack`, `LCS / Edit Distance`, `Greedy`, `Bitmask`, `Divide & Conquer`.
 * **Tier 5 — File I/O, Streaming Extraction & Part-by-Part Patching (15 patterns, PixiJS):** `JSON Key-Path Dict Patch`, `XML Tag/Attr Editor`, `Text/.env/INI Key-Value Sync`, `CSV DictReader Row Mutate`, `Chunked Buffered Reader`, `Line/Delimiter Extractor`, `Multi-Line Block Extractor`, `In-Place Binary Seek & Patch`, `Atomic .tmp Rewrite`, `Marker/AST Span Patcher`, `mmap Window`, `Content-Defined Chunking (CDC)`, `External K-Way Merge Sort`, `WAL & Compaction`, `Columnar Byte-Range Projection`.
-* **Tier 6 — Control & Systems (6 patterns, PixiJS):** `FSM`, `Multi-Stage Pipeline`, `Producer-Consumer Queue + Backpressure`, `Observer / Pub-Sub`, `LRU Cache`, `Token Bucket Rate Limiter`.
+* **Tier 6 — Control & Systems (6 patterns, PixiJS):** Multi-source $\rightarrow$ matching core $\rightarrow$ multi-destination routing with live guard/topic/capability checks for `FSM`, `Multi-Stage Pipeline`, `Producer-Consumer Queue + Backpressure`, `Observer / Pub-Sub`, `LRU Cache`, and `Token Bucket Rate Limiter`.
+
+### Key UI Features
+* **2 URL Paths:**
+  * `http://localhost:5173/` (`index.html`) — Main 76-Pattern Studio with live step animations & `#pattern=<id>` deep linking.
+  * `http://localhost:5173/playground.html` (`playground.html`) — Dedicated Interactive Data Structure Sandbox (`Queue`, `Stack`, `Singly LL`, `Doubly LL`, `Dict`, `Diff-Graph`) + full pattern tweaker.
+* **Live Side Data Structure Visualizer:** Renders the active `Queue`, `Stack`, `LL`, `DLL`, `Dict`, or `Diff-Graph` object mutating step-by-step on the right side of the stage.
+* **Associated Pattern Backlinks:** Every pattern lists clickable related patterns that navigate directly across tiers.
+* **3 Theme Modes:** Switch between **Sci-Fi HUD**, **Fantasy Quest**, and **Arcade Fun** directly from the top-left selector.
+* **Data Structure & Tech Ecosystem Bridge:** Every pattern explains its underlying Data Structure and links directly to **File & Storage**, **Databases**, **Web & APIs**, and **AI & ML Tech**.
+* **Default-Collapsed `lil-gui`:** Hover over `⚙ Controls (Hover / Click)` in the top-right corner of the stage and click to adjust live pattern variables.
 
 ---
 
