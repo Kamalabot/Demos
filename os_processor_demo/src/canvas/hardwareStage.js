@@ -65,6 +65,7 @@ export class HardwareStage {
     this.activePackets = [];
     this.ripples = [];
     this.currentLens = 'system';
+    this.followPackets = false;
     this._elapsed = 0;
     this._dragging = false;
     this._dragStart = { x: 0, y: 0 };
@@ -120,6 +121,8 @@ export class HardwareStage {
     this.world.addChild(instance);
     this.modules[key] = instance;
     const b = instance.getLocalBounds();
+    this.boxes = this.boxes || {};
+    this.boxes[key] = { x, y, w: b.width, h: b.height };
     this.anchors[key] = { x: x + b.width / 2, y: y + b.height / 2 };
     return instance;
   }
@@ -185,6 +188,41 @@ export class HardwareStage {
     this._drawOrthogonalTraces();
   }
 
+  _getTracePoints(a, b) {
+    const ba = this.boxes?.[a];
+    const bb = this.boxes?.[b];
+    if (!ba || !bb) {
+      const p1 = this.anchors[a];
+      const p2 = this.anchors[b];
+      if (!p1 || !p2) return null;
+      const mx = (p1.x + p2.x) * 0.5;
+      return [{ x: p1.x, y: p1.y }, { x: mx, y: p1.y }, { x: mx, y: p2.y }, { x: p2.x, y: p2.y }];
+    }
+    // Exit from bottom->top when stacked vertically so traces never cut through module interiors
+    if (a === 'ApicTimer' && b === 'InterruptLineIrq') {
+      const sx = ba.x + ba.w * 0.5;
+      const sy = ba.y + ba.h;
+      const ex = bb.x + bb.w * 0.5;
+      const ey = bb.y;
+      const my = (sy + ey) * 0.5;
+      return [{ x: sx, y: sy }, { x: sx, y: my }, { x: ex, y: my }, { x: ex, y: ey }];
+    }
+    const p1 = this.anchors[a];
+    const p2 = this.anchors[b];
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+      const sy = dy > 0 ? ba.y + ba.h : ba.y;
+      const ey = dy > 0 ? bb.y : bb.y + bb.h;
+      const my = (sy + ey) * 0.5;
+      return [{ x: p1.x, y: sy }, { x: p1.x, y: my }, { x: p2.x, y: my }, { x: p2.x, y: ey }];
+    }
+    const sx = dx >= 0 ? ba.x + ba.w : ba.x;
+    const ex = dx >= 0 ? bb.x : bb.x + bb.w;
+    const mx = (sx + ex) * 0.5;
+    return [{ x: sx, y: p1.y }, { x: mx, y: p1.y }, { x: mx, y: p2.y }, { x: ex, y: p2.y }];
+  }
+
   /** Draw 90-degree PCB copper traces with corner solder vias. */
   _drawOrthogonalTraces() {
     const links = [
@@ -209,14 +247,15 @@ export class HardwareStage {
     ];
     this.traceGfx.clear();
     for (const [a, b, col] of links) {
-      const p1 = this.anchors[a];
-      const p2 = this.anchors[b];
-      if (!p1 || !p2) continue;
-      const mx = (p1.x + p2.x) * 0.5;
-      this.traceGfx.moveTo(p1.x, p1.y).lineTo(mx, p1.y).lineTo(mx, p2.y).lineTo(p2.x, p2.y)
-        .stroke({ color: col, width: 1.6, alpha: 0.42 });
-      this.traceGfx.circle(mx, p1.y, 2.2).fill({ color: col, alpha: 0.65 });
-      this.traceGfx.circle(mx, p2.y, 2.2).fill({ color: col, alpha: 0.65 });
+      const pts = this._getTracePoints(a, b);
+      if (!pts) continue;
+      this.traceGfx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        this.traceGfx.lineTo(pts[i].x, pts[i].y);
+      }
+      this.traceGfx.stroke({ color: col, width: 1.6, alpha: 0.42 });
+      this.traceGfx.circle(pts[1].x, pts[1].y, 2.2).fill({ color: col, alpha: 0.65 });
+      this.traceGfx.circle(pts[2].x, pts[2].y, 2.2).fill({ color: col, alpha: 0.65 });
     }
   }
 
@@ -224,12 +263,27 @@ export class HardwareStage {
     const canvas = this.app.canvas;
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      if (this._camAnim) {
+        this._camAnim.pause?.();
+        this._camAnim = null;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const oldScale = this.world.scale.x;
       const factor = e.deltaY < 0 ? 1.08 : 0.92;
-      const next = Math.max(0.45, Math.min(4.0, this.world.scale.x * factor));
-      this.world.scale.set(next);
+      const nextScale = Math.max(0.45, Math.min(4.0, oldScale * factor));
+      const wx = (mx - this.world.x) / oldScale;
+      const wy = (my - this.world.y) / oldScale;
+      this.world.scale.set(nextScale);
+      this.world.position.set(mx - wx * nextScale, my - wy * nextScale);
     }, { passive: false });
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (this._camAnim) {
+        this._camAnim.pause?.();
+        this._camAnim = null;
+      }
       this._dragging = true;
       this._dragStart = { x: e.clientX - this.world.x, y: e.clientY - this.world.y };
     });
@@ -247,7 +301,8 @@ export class HardwareStage {
     this.currentLens = lens;
     const w = this.containerEl.clientWidth || 900;
     const h = this.containerEl.clientHeight || 560;
-    let target = { x: 14, y: 10, s: Math.min(w / 1350, (h - 70) / 715, 1) };
+    const fitScale = Math.min(w / 1350, (h - 70) / 715, 1);
+    let target = { x: 14, y: 10, s: fitScale };
 
     if (lens === 'cache') {
       const s = Math.min(w / 1340, (h - 70) / 340, 1.08);
@@ -255,6 +310,14 @@ export class HardwareStage {
     } else if (lens === 'silicon') {
       const s = Math.min(w / 440, (h - 70) / 390, 1.35);
       target = { x: -915 * s + 24, y: 12, s };
+    }
+
+    // Only track packets when optional Auto-Zoom & Follow is enabled
+    const followActive = this.followPackets && (lens !== 'system' || this.world.scale.x > fitScale * 1.12) && this.activePackets.some((p) => !p.done);
+    if (followActive && this.activePackets[0]?.waypoints?.[0]) {
+      const p0 = this.activePackets[0].waypoints[0];
+      target.x = w * 0.5 - p0.x * target.s;
+      target.y = (h - 76) * 0.48 - p0.y * target.s;
     }
 
     if (this._camAnim) {
@@ -271,8 +334,10 @@ export class HardwareStage {
         duration: 520,
         ease: 'outCubic',
         onUpdate: () => {
-          this.world.position.set(cam.x, cam.y);
-          this.world.scale.set(cam.s);
+          if (!this._dragging) {
+            this.world.scale.set(cam.s);
+            if (!followActive) this.world.position.set(cam.x, cam.y);
+          }
         },
       });
     } else {
@@ -330,26 +395,19 @@ export class HardwareStage {
     this.packetLayer.removeChildren();
     this.activePackets = [];
     packets.forEach((p, idx) => {
-      const a = this.anchors[p.from];
-      const b = this.anchors[p.to];
-      if (!a || !b) return;
-      const mx = (a.x + b.x) * 0.5;
+      const waypoints = this._getTracePoints(p.from, p.to);
+      if (!waypoints) return;
       const color = COLOR_MAP[p.color] || SILICON_THEME.cyan;
       const pkt = createSignalPacket({ label: p.label, color });
-      pkt.position.set(a.x, a.y);
+      pkt.position.set(waypoints[0].x, waypoints[0].y);
       this.packetLayer.addChild(pkt);
 
       this.activePackets.push({
         sprite: pkt,
         color,
-        waypoints: [
-          { x: a.x, y: a.y },
-          { x: mx, y: a.y },
-          { x: mx, y: b.y },
-          { x: b.x, y: b.y },
-        ],
+        waypoints,
         progress: -idx * 0.25,
-        speed: 0.95,
+        speed: 0.85,
         trail: [],
         done: false,
       });
@@ -377,6 +435,7 @@ export class HardwareStage {
 
   _updatePacketsAndRipples(dt) {
     this.fxGfx.clear();
+    let trackedPos = null;
 
     for (const item of this.activePackets) {
       item.sprite.tick?.(dt, this._elapsed);
@@ -389,6 +448,7 @@ export class HardwareStage {
       item.sprite.visible = true;
       const pos = this._samplePolyline(item.waypoints, item.progress);
       item.sprite.position.set(pos.x, pos.y);
+      if (!trackedPos) trackedPos = pos;
       item.trail.push({ x: pos.x, y: pos.y });
       if (item.trail.length > 14) item.trail.shift();
 
@@ -402,6 +462,21 @@ export class HardwareStage {
         item.done = true;
         const end = item.waypoints[item.waypoints.length - 1];
         this.ripples.push({ x: end.x, y: end.y, r: 8, color: item.color, alpha: 0.9 });
+      }
+    }
+
+    // Move camera smoothly along with the active packet only when Auto-Zoom & Follow is enabled
+    if (this.followPackets && trackedPos && !this._dragging) {
+      const w = this.containerEl.clientWidth || 900;
+      const h = this.containerEl.clientHeight || 560;
+      const fitScale = Math.min(w / 1350, (h - 70) / 715, 1);
+      if (this.currentLens !== 'system' || this.world.scale.x > fitScale * 1.12) {
+        const s = this.world.scale.x;
+        const targetX = w * 0.5 - trackedPos.x * s;
+        const targetY = (h - 76) * 0.48 - trackedPos.y * s;
+        const followRate = Math.min(1, dt * 5.5);
+        this.world.x += (targetX - this.world.x) * followRate;
+        this.world.y += (targetY - this.world.y) * followRate;
       }
     }
 

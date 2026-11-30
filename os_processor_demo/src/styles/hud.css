@@ -114,6 +114,17 @@ html, body {
 }
 
 .lens-group, .injector-group { display: flex; flex-direction: column; gap: 6px; }
+.zoom-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px 2px 0;
+  user-select: none;
+}
+.zoom-toggle input { accent-color: var(--cyan); cursor: pointer; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .stat-box {
   background: var(--bg-card);

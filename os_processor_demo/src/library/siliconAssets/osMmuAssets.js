@@ -1,85 +1,87 @@
 import * as PIXI from 'pixi.js';
 import { createLabel, createSiliconModule, drawPortNodes, SILICON_THEME } from './primitives.js';
 
-/** 28. MMU: Hardware Translation Bridge (VA Key -> Prism -> PA Frame or #PF Vault Gate) */
+/** 28. MMU: TLB Fast-Path + 4-Level Page Table Walk (PML4 -> PDPT -> PD -> PT) */
 export function createMmuUnit(opts = {}) {
   const mod = createSiliconModule({
-    title: 'MMU BRIDGE',
-    subtitle: 'VA -> PA Translator',
-    w: 184,
-    h: 78,
+    title: 'MMU + TLB WALK',
+    subtitle: 'PML4 -> PDPT -> PD -> PT',
+    w: 196,
+    h: 82,
     accent: SILICON_THEME.violet,
     pins: { left: 2, right: 2, bottom: 2 },
     ...opts,
   });
   const gfx = new PIXI.Graphics();
-  const arrowTxt = createLabel('VA ══▶ PA', 92, 42, { size: 9.5, color: SILICON_THEME.violet, anchor: 0.5, weight: '700' });
-  mod._symbolLayer.addChild(gfx, arrowTxt);
+  const levels = ['PML4', 'PDPT', 'PD', 'PT'];
+  const lvlLbls = levels.map((l, i) => createLabel(l, 29 + i * 42, 41, { size: 7, color: SILICON_THEME.textMain, anchor: 0.5, weight: '700' }));
+  const tlbLbl = createLabel('TLB:FAST', 100, 26, { size: 7, color: SILICON_THEME.emerald, anchor: 0.5, weight: '700' });
+  mod._symbolLayer.addChild(gfx, tlbLbl, ...lvlLbls);
 
-  let state = { va: '0x00401000', pa: '0x1A201000', fault: false, active: false };
+  let state = { va: '0x00401000', pa: '0x1A201000', tlbHit: true, pagePresent: true, fault: false, active: false };
 
   const draw = (t) => {
     gfx.clear();
-    const col = state.fault ? SILICON_THEME.rose : SILICON_THEME.violet;
-    // Left VA node -> Center translation gate -> Right PA node
-    gfx.roundRect(14, 29, 44, 26, 4).fill({ color: SILICON_THEME.bgCell }).stroke({ color: col, width: 1.3 });
-    gfx.roundRect(126, 29, 44, 26, 4).fill({ color: SILICON_THEME.bgCell }).stroke({ color: state.fault ? SILICON_THEME.rose : SILICON_THEME.emerald, width: 1.3 });
-    if (state.fault) {
-      // Red firewall gate slamming shut
-      gfx.moveTo(92, 24).lineTo(92, 60).stroke({ color: SILICON_THEME.rose, width: 3.5 });
-      gfx.circle(92, 42, 8 + Math.sin(t * 10) * 2).stroke({ color: SILICON_THEME.rose, width: 1.5 });
-    } else if (state.active) {
-      const px = 58 + ((t * 68) % 68);
-      gfx.circle(px, 42, 3).fill({ color: SILICON_THEME.violet });
-    }
-    drawPortNodes(gfx, { w: 184, h: 78, inPorts: [{ y: 42, color: SILICON_THEME.violet }], outPorts: [{ y: 42, color: state.fault ? SILICON_THEME.rose : SILICON_THEME.emerald }] });
+    const isFault = state.fault || !state.pagePresent;
+    const walkIdx = isFault ? 3 : Math.floor(t * 5) % 4;
+    levels.forEach((_, i) => {
+      const x = 12 + i * 42;
+      const bad = isFault && i === 3;
+      const lit = state.active && (i <= walkIdx || state.tlbHit);
+      const col = bad ? SILICON_THEME.rose : lit ? SILICON_THEME.violet : SILICON_THEME.borderDim;
+      gfx.roundRect(x, 34, 34, 15, 2.5).fill({ color: bad ? SILICON_THEME.rose : SILICON_THEME.bgCell, alpha: bad ? 0.35 : 0.9 }).stroke({ color: col, width: 1.2 });
+      if (i < 3) gfx.moveTo(x + 34, 41).lineTo(x + 42, 41).stroke({ color: col, width: 1.3 });
+    });
+    drawPortNodes(gfx, { w: 196, h: 82, inPorts: [{ y: 41, color: SILICON_THEME.violet }], outPorts: [{ y: 41, color: isFault ? SILICON_THEME.rose : SILICON_THEME.emerald }] });
   };
 
   mod.updateState = (patch = {}) => {
     state = { ...state, ...patch };
-    arrowTxt.text = state.fault ? '✖ #PF BLOCK' : 'VA ══▶ PA';
-    arrowTxt.style.fill = state.fault ? SILICON_THEME.rose : SILICON_THEME.violet;
-    mod.setSubtitle(state.fault ? 'UNMAPPED PAGE!' : `${state.va} -> ${state.pa}`, state.fault ? SILICON_THEME.rose : SILICON_THEME.textMuted);
-    mod.setStatus(state.fault ? '#PF' : 'OK', state.fault ? SILICON_THEME.rose : SILICON_THEME.violet);
-    mod.setActive(state.active || state.fault, state.fault ? SILICON_THEME.rose : SILICON_THEME.violet);
+    const isFault = state.fault || !state.pagePresent;
+    tlbLbl.text = isFault ? 'P=0 FAULT (#PF)' : state.tlbHit ? 'TLB HIT (0 cyc)' : '4-LVL WALK';
+    tlbLbl.style.fill = isFault ? SILICON_THEME.rose : state.tlbHit ? SILICON_THEME.emerald : SILICON_THEME.amber;
+    mod.setSubtitle(isFault ? 'Present=0 -> #PF!' : `${state.va} -> ${state.pa}`, isFault ? SILICON_THEME.rose : SILICON_THEME.textMuted);
+    mod.setStatus(isFault ? '#PF P=0' : 'OK', isFault ? SILICON_THEME.rose : SILICON_THEME.violet);
+    mod.setActive(state.active || isFault, isFault ? SILICON_THEME.rose : SILICON_THEME.violet);
   };
   mod.tick = (_dt, elapsed) => draw(elapsed);
   draw(0);
   return mod;
 }
 
-/** 29. CR3 Page Table Lookup: 2-Column VA -> PA Mapping Matrix */
+/** 29. CR3 Page Table Lookup */
 export function createPageTableLookup(opts = {}) {
   const mod = createSiliconModule({
     title: 'CR3 PAGE TABLE',
     subtitle: 'PID 1 Map (0x0010F000)',
-    w: 176,
-    h: 74,
+    w: 186,
+    h: 76,
     accent: SILICON_THEME.violet,
     pins: { top: 2, bottom: 2 },
     ...opts,
   });
   const gfx = new PIXI.Graphics();
   mod._symbolLayer.addChild(gfx);
-  let state = { pid: 1, cr3: '0x0010F000', active: false };
+  let state = { pid: 1, cr3: '0x0010F000', pagePresent: true, active: false };
 
   const draw = (t) => {
     gfx.clear();
     const row = state.active ? Math.floor(t * 2) % 3 : 0;
     for (let i = 0; i < 3; i++) {
       const y = 26 + i * 10;
+      const isBad = !state.pagePresent && i === 2;
       const hit = i === row && state.active;
-      gfx.roundRect(14, y, 60, 8, 1.5).fill({ color: hit ? SILICON_THEME.violet : SILICON_THEME.bgCell });
-      gfx.moveTo(76, y + 4).lineTo(98, y + 4).stroke({ color: hit ? SILICON_THEME.emerald : SILICON_THEME.borderDim, width: 1.4 });
-      gfx.roundRect(100, y, 62, 8, 1.5).fill({ color: hit ? SILICON_THEME.emerald : SILICON_THEME.bgCell });
+      gfx.roundRect(14, y, 64, 8, 1.5).fill({ color: isBad ? SILICON_THEME.rose : hit ? SILICON_THEME.violet : SILICON_THEME.bgCell });
+      gfx.moveTo(80, y + 4).lineTo(104, y + 4).stroke({ color: isBad ? SILICON_THEME.rose : hit ? SILICON_THEME.emerald : SILICON_THEME.borderDim, width: 1.4 });
+      gfx.roundRect(106, y, 66, 8, 1.5).fill({ color: isBad ? SILICON_THEME.rose : hit ? SILICON_THEME.emerald : SILICON_THEME.bgCell });
     }
   };
 
   mod.updateState = (patch = {}) => {
     state = { ...state, ...patch };
-    mod.setSubtitle(`CR3: ${state.cr3} (PID ${state.pid})`);
-    mod.setStatus(`P${state.pid}`, SILICON_THEME.violet);
-    mod.setActive(state.active);
+    mod.setSubtitle(!state.pagePresent ? 'PTE Present=0 -> #PF!' : `CR3: ${state.cr3} (PID ${state.pid})`, !state.pagePresent ? SILICON_THEME.rose : SILICON_THEME.textMuted);
+    mod.setStatus(!state.pagePresent ? 'P=0' : `P${state.pid}`, !state.pagePresent ? SILICON_THEME.rose : SILICON_THEME.violet);
+    mod.setActive(state.active || !state.pagePresent, !state.pagePresent ? SILICON_THEME.rose : SILICON_THEME.violet);
     draw(0);
   };
   mod.tick = (_dt, elapsed) => draw(elapsed);
@@ -87,7 +89,7 @@ export function createPageTableLookup(opts = {}) {
   return mod;
 }
 
-/** 30. TLB Cache: Fast Associative Match Grid */
+/** 30. TLB Cache */
 export function createTlbCache(opts = {}) {
   const mod = createSiliconModule({
     title: 'TLB CACHE',
@@ -122,43 +124,46 @@ export function createTlbCache(opts = {}) {
   return mod;
 }
 
-/** 31. Interrupt Descriptor Table (IDT): Vector Switchboard Laser */
+/** 31. IDT: 256-Row Indexed Vector Table (0x00..0xFF) outputting Kernel RIP pointer */
 export function createIdtVectorTable(opts = {}) {
   const mod = createSiliconModule({
-    title: 'IDT (IDTR)',
-    subtitle: '0x20: TimerISR',
-    w: 174,
-    h: 74,
+    title: 'IDT [0x00..FF]',
+    subtitle: '0x20 -> 0xFFFF800050',
+    w: 186,
+    h: 82,
     accent: SILICON_THEME.amber,
     pins: { left: 2, right: 2 },
     ...opts,
   });
   const gfx = new PIXI.Graphics();
-  const vecs = ['0x0E #PF', '0x20 IRQ', '0x80 SYS'];
-  const vecLbls = vecs.map((v, i) => createLabel(v, 18, 26 + i * 10, { size: 7.5, color: SILICON_THEME.textMain }));
-  mod._symbolLayer.addChild(gfx, ...vecLbls);
+  const vecs = ['0x00 DIV', '0x0E #PF', '0x20 IRQ0', '0xFF SPUR'];
+  const vecLbls = vecs.map((v, i) => createLabel(v, 14, 24 + i * 9.5, { size: 7, color: SILICON_THEME.textMain }));
+  const ripLbl = createLabel('RIP→', 142, 34, { size: 7.5, color: SILICON_THEME.amber, anchor: 0.5, weight: '700' });
+  mod._symbolLayer.addChild(gfx, ...vecLbls, ripLbl);
 
   let isActive = false;
-  let activeRow = 1;
+  let activeRow = 2;
 
   const draw = () => {
     gfx.clear();
-    for (let i = 0; i < 3; i++) {
-      const y = 26 + i * 10;
+    for (let i = 0; i < 4; i++) {
+      const y = 24 + i * 9.5;
       const sel = i === activeRow && isActive;
-      gfx.roundRect(14, y, 64, 9, 2).fill({ color: sel ? SILICON_THEME.amber : SILICON_THEME.bgCell, alpha: sel ? 0.35 : 0.85 });
+      gfx.roundRect(10, y, 66, 8.5, 1.5).fill({ color: sel ? SILICON_THEME.amber : SILICON_THEME.bgCell, alpha: sel ? 0.35 : 0.85 });
       if (sel) {
-        gfx.moveTo(80, y + 4.5).lineTo(156, 40).stroke({ color: SILICON_THEME.amber, width: 2 });
+        gfx.moveTo(78, y + 4).lineTo(122, 42).stroke({ color: SILICON_THEME.amber, width: 2 });
       }
     }
-    gfx.circle(156, 40, 5).fill({ color: isActive ? SILICON_THEME.amber : SILICON_THEME.bgCell }).stroke({ color: SILICON_THEME.amber, width: 1.2 });
+    gfx.roundRect(122, 29, 54, 26, 3).fill({ color: SILICON_THEME.bgCell }).stroke({ color: isActive ? SILICON_THEME.amber : SILICON_THEME.borderDim, width: 1.3 });
+    drawPortNodes(gfx, { w: 186, h: 82, outPorts: [{ y: 42, color: SILICON_THEME.amber }] });
   };
 
-  mod.updateState = ({ vector = '0x20: TimerISR', active = false } = {}) => {
+  mod.updateState = ({ vector = '0x20', handlerRip = '0xFFFF800050', active = false } = {}) => {
     isActive = active;
-    activeRow = vector.includes('0x0E') ? 0 : vector.includes('0x80') ? 2 : 1;
-    mod.setSubtitle(vector);
-    mod.setStatus(active ? 'JUMP ISR' : 'ARMED', active ? SILICON_THEME.amber : SILICON_THEME.textMuted);
+    activeRow = vector.includes('0x0E') ? 1 : vector.includes('0x00') ? 0 : vector.includes('0xFF') ? 3 : 2;
+    ripLbl.text = active ? `RIP:\n${handlerRip.slice(-6)}` : 'RIP→\nISR';
+    mod.setSubtitle(`${vector} -> ${handlerRip}`);
+    mod.setStatus(active ? 'JUMP RIP' : '256 VEC', active ? SILICON_THEME.amber : SILICON_THEME.textMuted);
     mod.setActive(active);
     draw();
   };
@@ -166,35 +171,40 @@ export function createIdtVectorTable(opts = {}) {
   return mod;
 }
 
-/** 32. APIC Hardware Timer: Radial Countdown Chronometer + IRQ Shockwave */
+/** 32. APIC Timer: Radial Countdown Arc + Rising-Edge Voltage Spike (IRQ 0) at 0.0ms */
 export function createApicTimer(opts = {}) {
   const mod = createSiliconModule({
     title: 'APIC TIMER',
     subtitle: '4.0 ms Slice',
-    w: 162,
-    h: 74,
+    w: 170,
+    h: 78,
     accent: SILICON_THEME.amber,
     pins: { right: 2 },
     ...opts,
   });
   const gfx = new PIXI.Graphics();
-  const timeTxt = createLabel('4.0', 44, 41, { size: 9.5, color: SILICON_THEME.amber, anchor: 0.5, weight: '700' });
-  mod._symbolLayer.addChild(gfx, timeTxt);
+  const timeTxt = createLabel('4.0', 36, 42, { size: 9.5, color: SILICON_THEME.amber, anchor: 0.5, weight: '700' });
+  const irqBadge = createLabel('IRQ 0 ↑', 118, 42, { size: 8.5, color: SILICON_THEME.slate, anchor: 0.5, weight: '700' });
+  mod._symbolLayer.addChild(gfx, timeTxt, irqBadge);
   let remaining = 4.0;
   let fired = false;
 
   const draw = (t) => {
     gfx.clear();
-    const cx = 44, cy = 41, r = 15;
+    const cx = 36, cy = 42, r = 15;
     const col = fired ? SILICON_THEME.rose : SILICON_THEME.amber;
     gfx.circle(cx, cy, r).stroke({ color: SILICON_THEME.bgCell, width: 3.5 });
     const frac = Math.max(0.05, remaining / 4.0);
-    gfx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac).stroke({ color: col, width: 3.2 });
+    gfx.beginPath();
+    gfx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+    gfx.stroke({ color: col, width: 3.2 });
+    // Rising-edge IRQ 0 spike indicator shooting toward IDT
+    gfx.roundRect(78, 32, 78, 20, 3).fill({ color: SILICON_THEME.bgCell }).stroke({ color: fired ? SILICON_THEME.rose : SILICON_THEME.borderDim, width: 1.2 });
     if (fired) {
-      const wave = 16 + ((t * 30) % 14);
-      gfx.circle(cx, cy, wave).stroke({ color: SILICON_THEME.rose, width: 1.5, alpha: 1 - (wave - 16) / 14 });
+      const wave = 16 + ((t * 30) % 12);
+      gfx.circle(cx, cy, wave).stroke({ color: SILICON_THEME.rose, width: 1.4, alpha: 1 - (wave - 16) / 12 });
     }
-    drawPortNodes(gfx, { w: 162, h: 74, outPorts: [{ y: 41, color: col }] });
+    drawPortNodes(gfx, { w: 170, h: 78, outPorts: [{ y: 42, color: col }] });
   };
 
   mod.updateState = ({ remainingMs = 4.0, fired: f = false } = {}) => {
@@ -202,8 +212,10 @@ export function createApicTimer(opts = {}) {
     fired = f || remainingMs <= 0;
     timeTxt.text = fired ? '0!' : remaining.toFixed(1);
     timeTxt.style.fill = fired ? SILICON_THEME.rose : SILICON_THEME.amber;
-    mod.setSubtitle(fired ? 'PREEMPT IRQ FIRED!' : `T-Minus ${remaining.toFixed(1)} ms`);
-    mod.setStatus(fired ? 'IRQ!' : 'TICK', fired ? SILICON_THEME.rose : SILICON_THEME.amber);
+    irqBadge.text = fired ? 'IRQ 0 ↑!' : 'IRQ 0 (0V)';
+    irqBadge.style.fill = fired ? SILICON_THEME.rose : SILICON_THEME.slate;
+    mod.setSubtitle(fired ? 'RISING EDGE IRQ 0 -> IDT!' : `T-Minus ${remaining.toFixed(1)} ms`);
+    mod.setStatus(fired ? 'IRQ 0' : 'TICK', fired ? SILICON_THEME.rose : SILICON_THEME.amber);
     mod.setActive(fired, fired ? SILICON_THEME.rose : SILICON_THEME.amber);
   };
   mod.tick = (_dt, elapsed) => draw(elapsed);
@@ -211,39 +223,44 @@ export function createApicTimer(opts = {}) {
   return mod;
 }
 
-/** 33. SYSCALL / LSTAR Gate: Dual-Door Ring 3 -> Ring 0 Airlock */
+/** 33. SYSCALL Gate: Airlock Valve + RAX=1 (sys_write) Register Check Badge */
 export function createSyscallGate(opts = {}) {
   const mod = createSiliconModule({
     title: 'SYSCALL GATE',
-    subtitle: 'LSTAR Entry (Ring 3->0)',
-    w: 170,
-    h: 72,
+    subtitle: 'RAX=1 -> sys_write (0F 05)',
+    w: 178,
+    h: 76,
     accent: SILICON_THEME.amber,
     pins: { left: 2, right: 2 },
     ...opts,
   });
   const gfx = new PIXI.Graphics();
-  mod._symbolLayer.addChild(gfx);
+  const raxBadge = createLabel('RAX=1\nRDI=1', 34, 41, { size: 7.5, color: SILICON_THEME.cyan, anchor: 0.5, weight: '700' });
+  mod._symbolLayer.addChild(gfx, raxBadge);
   let isActive = false;
 
   const draw = (t) => {
     gfx.clear();
     const open = isActive ? 10 : 1;
     const col = isActive ? SILICON_THEME.amber : SILICON_THEME.borderDim;
-    gfx.rect(52, 26, 66, 26).fill({ color: SILICON_THEME.bgDeep }).stroke({ color: col, width: 1.4 });
-    // Sliding airlock doors
-    gfx.rect(54, 28, 30 - open, 22).fill({ color: SILICON_THEME.bgCell }).stroke({ color: col, width: 1 });
-    gfx.rect(86 + open, 28, 30 - open, 22).fill({ color: SILICON_THEME.bgCell }).stroke({ color: col, width: 1 });
+    // Register check badge on left
+    gfx.roundRect(10, 27, 48, 28, 3).fill({ color: SILICON_THEME.bgCell }).stroke({ color: isActive ? SILICON_THEME.emerald : SILICON_THEME.borderDim, width: 1.2 });
+    // One-way airlock doors on right
+    gfx.rect(68, 27, 94, 28).fill({ color: SILICON_THEME.bgDeep }).stroke({ color: col, width: 1.4 });
+    gfx.rect(70, 29, 44 - open, 24).fill({ color: SILICON_THEME.bgCell }).stroke({ color: col, width: 1 });
+    gfx.rect(116 + open, 29, 44 - open, 24).fill({ color: SILICON_THEME.bgCell }).stroke({ color: col, width: 1 });
     if (isActive) {
-      const py = 50 - ((t * 36) % 22);
-      gfx.circle(85, py, 3).fill({ color: SILICON_THEME.amber });
+      const px = 68 + ((t * 58) % 94);
+      gfx.circle(px, 41, 3).fill({ color: SILICON_THEME.amber });
     }
-    drawPortNodes(gfx, { w: 170, h: 72, inPorts: [{ y: 39, color: SILICON_THEME.cyan }], outPorts: [{ y: 39, color: SILICON_THEME.amber }] });
+    drawPortNodes(gfx, { w: 178, h: 76, inPorts: [{ y: 41, color: SILICON_THEME.cyan }], outPorts: [{ y: 41, color: SILICON_THEME.amber }] });
   };
 
-  mod.updateState = ({ call = 'sys_write', active = false } = {}) => {
+  mod.updateState = ({ rax = 1, call = 'sys_write', active = false } = {}) => {
     isActive = active;
-    mod.setSubtitle(active ? `OPEN -> ${call}` : 'LSTAR Airlock Armed');
+    raxBadge.text = `RAX=${rax}\nOK`;
+    raxBadge.style.fill = active ? SILICON_THEME.emerald : SILICON_THEME.cyan;
+    mod.setSubtitle(active ? `RAX=${rax} VERIFIED -> ${call}` : 'LSTAR Airlock (0F 05)');
     mod.setStatus(active ? 'OPEN' : 'LOCK', active ? SILICON_THEME.amber : SILICON_THEME.textMuted);
     mod.setActive(active);
   };
@@ -252,10 +269,10 @@ export function createSyscallGate(opts = {}) {
   return mod;
 }
 
-/** 34. IRQ Interrupt Line: Oscilloscope Voltage Wire with Jagged Spike */
+/** 34. IRQ Interrupt Line */
 export function createInterruptLineIrq(opts = {}) {
   const mod = createSiliconModule({
-    title: 'IRQ WIRE',
+    title: 'IRQ 0 WIRE',
     subtitle: '0.0V Quiet',
     w: 162,
     h: 64,
@@ -280,7 +297,7 @@ export function createInterruptLineIrq(opts = {}) {
     gfx.stroke({ color: col, width: asserted ? 2.4 : 1.6 });
   };
 
-  mod.updateState = ({ asserted: a = false, source = 'APIC' } = {}) => {
+  mod.updateState = ({ asserted: a = false, source = 'IRQ 0' } = {}) => {
     asserted = a;
     mod.setSubtitle(a ? `SPIKE! (${source})` : '0.0V Quiet');
     mod.setStatus(a ? '1.0V!' : '0.0V', a ? SILICON_THEME.rose : SILICON_THEME.slate);
@@ -291,7 +308,7 @@ export function createInterruptLineIrq(opts = {}) {
   return mod;
 }
 
-/** 35. Context Switch Frame: Stacked Saved Register Cards */
+/** 35. Context Switch Frame */
 export function createContextSwitchFrame(opts = {}) {
   const mod = createSiliconModule({
     title: 'CTX FRAME',

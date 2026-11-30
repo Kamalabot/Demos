@@ -1,4 +1,5 @@
 export * from './primitives.js';
+export * from './assetDefinitions.js';
 export * from './cpuAssets.js';
 export * from './logicAssets.js';
 export * from './memoryAssets.js';

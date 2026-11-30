@@ -22,10 +22,25 @@ async function bootstrap() {
 
   hud.renderTimelineDots(engine.timeline, (idx) => engine.jumpToStep(idx));
 
+  const autoZoomEl = document.getElementById('toggle-auto-zoom');
+  const lensBtns = [...document.querySelectorAll('[data-lens]')];
+  function setActiveLensButton(lens) {
+    lensBtns.forEach((b) => b.classList.toggle('active', b.dataset.lens === lens));
+  }
+
+  autoZoomEl?.addEventListener('change', () => {
+    const enabled = autoZoomEl.checked;
+    stage.followPackets = enabled;
+    if (!enabled) {
+      setActiveLensButton('system');
+      stage.setLens('system', true);
+    }
+  });
+
   engine.subscribe((payload) => {
     hud.update(payload);
     stage.applyFrame(payload.frame);
-    if (payload.frame.focusLens) {
+    if (autoZoomEl?.checked && payload.frame.focusLens) {
       setActiveLensButton(payload.frame.focusLens);
       stage.setLens(payload.frame.focusLens, true);
     }
@@ -46,10 +61,6 @@ async function bootstrap() {
   });
 
   // Depth lens buttons
-  const lensBtns = [...document.querySelectorAll('[data-lens]')];
-  function setActiveLensButton(lens) {
-    lensBtns.forEach((b) => b.classList.toggle('active', b.dataset.lens === lens));
-  }
   lensBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       setActiveLensButton(btn.dataset.lens);
