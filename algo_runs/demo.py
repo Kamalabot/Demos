@@ -12,7 +12,7 @@ def calculate_average(scores):
         
     average = total / len(scores)
     return average
-
+    
 def assign_grade(score):
     logging.info(f"Evaluating score: {score}")
     if score >= 80:

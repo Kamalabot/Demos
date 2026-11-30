@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS, Processor, MMU & Silicon Cache Visualizer</title>
+  <link rel="stylesheet" href="./src/styles/hud.css" />
+</head>
+<body>
+  <div class="app-grid">
+    <!-- Top Control Bar -->
+    <header class="hud-panel topbar" data-augmented-ui="tl-clip br-clip border">
+      <div>
+        <div class="brand-title">SILICON-TO-OS // UNIFIED HARDWARE VISUALIZER</div>
+        <div class="brand-sub">OS Kernel &bull; MMU &bull; L1i/L1d/L2/L3 &bull; DDR5 RAM &bull; CMOS Transistor Grid</div>
+      </div>
+      <div class="transport">
+        <button id="btn-prev" class="btn">◀ Step</button>
+        <button id="btn-play" class="btn primary">▶ Run</button>
+        <button id="btn-next" class="btn">Step ▶</button>
+        <button id="btn-speed" class="btn">1x</button>
+        <button id="btn-reset" class="btn">Reset</button>
+        <button id="btn-gallery" class="btn amber">Silicon Asset Library (45)</button>
+      </div>
+    </header>
+
+    <!-- Unified Execution Timeline -->
+    <nav id="timeline-dots" class="hud-panel timeline-bar" data-augmented-ui="tl-clip br-clip border"></nav>
+
+    <!-- Left Dock: Depth Lenses & Hardware Event Injectors -->
+    <aside class="hud-panel left-dock" data-augmented-ui="tl-clip br-clip border">
+      <div>
+        <div class="section-label">Depth Lens (Zoom Stage)</div>
+        <div class="lens-group">
+          <button class="btn active" data-lens="system">All-in-One System Board</button>
+          <button class="btn" data-lens="cache">Cache Hierarchy &amp; MMU</button>
+          <button class="btn" data-lens="silicon">CMOS Transistor &amp; ALU Grid</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Inject Live Hardware Events</div>
+        <div class="injector-group">
+          <button class="btn amber" data-event="timerIrq">⚡ APIC Timer IRQ (Preempt)</button>
+          <button class="btn rose" data-event="farJumpMiss">📉 Far Jump (L1i Cache Miss)</button>
+          <button class="btn rose" data-event="l1iThrash">🔁 Code Bloat (L1i Thrash)</button>
+          <button class="btn rose" data-event="pageFault">🛑 Invalid Ptr (#PF SIGSEGV)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Live Silicon Telemetry</div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div id="stat-cycles" class="stat-val">0</div>
+            <div class="stat-lbl">CYCLES</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-latency" class="stat-val">0.0 ns</div>
+            <div class="stat-lbl">LATENCY</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-wasted" class="stat-val rose">0</div>
+            <div class="stat-lbl">STALL CYC</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">High-Level -> Silicon Bridge</div>
+        <div id="hud-bridge" class="mono-box">Ready</div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive PixiJS Hardware Stage -->
+    <main class="hud-panel stage-wrap" data-augmented-ui="tl-clip br-clip border">
+      <div id="hardware-stage"></div>
+      <div class="stage-overlay">
+        <div id="hud-phase" class="overlay-phase">BOOT</div>
+        <div id="hud-title" class="overlay-title">Initializing...</div>
+        <div id="hud-narration" class="overlay-desc">Drag to pan, scroll to zoom, or click any silicon module to inspect it.</div>
+      </div>
+    </main>
+
+    <!-- Right Dock: Live Hardware Inspector -->
+    <aside class="hud-panel right-dock" data-augmented-ui="tl-clip br-clip border">
+      <div>
+        <div class="section-label">CPU Registers &amp; Privilege</div>
+        <div class="reg-list">
+          <div class="reg-row"><span>CPL</span><span id="reg-cpl" class="reg-val amber">RING 0</span></div>
+          <div class="reg-row"><span>PC / RIP</span><span id="reg-pc" class="reg-val cyan">0x00401000</span></div>
+          <div class="reg-row"><span>IR</span><span id="reg-ir" class="reg-val">83 C0 01</span></div>
+          <div class="reg-row"><span>EAX</span><span id="reg-eax" class="reg-val">0x00000005</span></div>
+          <div class="reg-row"><span>CR3</span><span id="reg-cr3" class="reg-val">0x0010F000</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Machine Opcode Bits</div>
+        <div id="opcode-bin" class="mono-box">83:10000011 C0:11000000 01:00000001</div>
+      </div>
+
+      <div>
+        <div class="section-label">CMOS Full-Adder Grid (101 + 001)</div>
+        <div id="cmos-grid"></div>
+      </div>
+
+      <div>
+        <div class="section-label">Hardware Event Log</div>
+        <div id="event-log" class="log-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 45-Asset Library Showcase Modal -->
+  <div id="asset-gallery-modal" class="gallery-modal">
+    <div class="gallery-head">
+      <div>
+        <div class="brand-title">REUSABLE SILICON ASSET LIBRARY (45 PixiJS v8 Components)</div>
+        <div class="brand-sub">Import from ./src/library/siliconAssets/index.js in any PixiJS v8 project</div>
+      </div>
+      <button id="btn-close-gallery" class="btn rose">✕ Close</button>
+    </div>
+    <div class="gallery-live-banner">
+      <div id="gallery-live-stage" class="gallery-live-stage"></div>
+      <div class="gallery-live-info">
+        <div id="gallery-live-title" class="asset-name">Live Inspector</div>
+        <button id="gallery-live-toggle" class="btn primary">Toggle Active State</button>
+      </div>
+      <pre id="gallery-code" class="code-drawer">// Click "Inspect Live" on any asset below to animate it and copy its snippet.</pre>
+    </div>
+    <div id="gallery-filters" class="gallery-filters"></div>
+    <div id="gallery-grid" class="gallery-grid"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

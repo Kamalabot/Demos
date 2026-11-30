@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:os": "vite os_processor_demo",
+    "build:os": "vite build os_processor_demo"
   },
   "dependencies": {
     "animejs": "^4.5.0",
