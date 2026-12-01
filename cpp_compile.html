@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOT Compiler Pipeline // C++ & Rust Telemetry</title>
+
+  <!-- Local augmented-ui stylesheet -->
+  <link rel="stylesheet" href="./node_modules/augmented-ui/augmented-ui.min.css" />
+
+  <!-- Local ES module importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "animejs": "./node_modules/animejs/dist/bundles/anime.esm.js",
+        "pixi.js": "./node_modules/pixi.js/dist/pixi.mjs"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #050811;
+      --bg-panel: rgba(10, 18, 34, 0.88);
+      --cyan: #00f0ff;
+      --amber: #ff9d00;
+      --violet: #b84dff;
+      --emerald: #00ff9d;
+      --text-main: #d8f3ff;
+      --text-dim: #64829e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #0d1930 0%, var(--bg-void) 75%);
+      color: var(--text-main);
+      font-family: 'Consolas', 'Courier New', monospace;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    /* Top Futuristic HUD Header */
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--bg-panel);
+      --aug-border-all: 1px;
+      --aug-border-bg: var(--cyan);
+      --aug-tl: 14px;
+      --aug-br: 14px;
+      --aug-tr: 6px;
+      --aug-bl: 6px;
+    }
+
+    .hud-title {
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button.aug-btn {
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--cyan);
+      border: none;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      --aug-border-all: 1px;
+      --aug-border-bg: var(--cyan);
+      --aug-tl: 8px;
+      --aug-br: 8px;
+    }
+
+    button.aug-btn:hover,
+    button.aug-btn.active {
+      background: var(--cyan);
+      color: #030712;
+    }
+
+    button.aug-btn.rust-mode.active {
+      --aug-border-bg: var(--amber);
+      background: var(--amber);
+      color: #030712;
+    }
+
+    button.aug-btn.rust-mode {
+      --aug-border-bg: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      min-height: 500px;
+    }
+
+    .code-panel {
+      background: var(--bg-panel);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      --aug-border-all: 1px;
+      --aug-border-bg: rgba(0, 240, 255, 0.45);
+      --aug-tr: 18px;
+      --aug-bl: 18px;
+    }
+
+    .panel-label {
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    pre.source-view {
+      background: rgba(2, 6, 15, 0.9);
+      border-left: 2px solid var(--cyan);
+      padding: 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .stage-telemetry {
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .stage-telemetry strong {
+      color: var(--emerald);
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* PixiJS Canvas Frame */
+    .canvas-shell {
+      position: relative;
+      background: var(--bg-panel);
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      --aug-border-all: 2px;
+      --aug-border-bg: var(--cyan);
+      --aug-tl: 22px;
+      --aug-tr: 22px;
+      --aug-bl: 22px;
+      --aug-br: 22px;
+    }
+
+    #pixi-mount {
+      width: 100%;
+      height: 100%;
+      min-height: 490px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pixi-mount canvas {
+      width: 100% !important;
+      height: auto !important;
+      border-radius: 6px;
+    }
+
+    /* Bottom Stage Stepper Bar */
+    .pipeline-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .step-card {
+      background: var(--bg-panel);
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      text-align: center;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.25s;
+      --aug-border-all: 1px;
+      --aug-border-bg: rgba(100, 130, 158, 0.4);
+      --aug-tl: 8px;
+      --aug-br: 8px;
+    }
+
+    .step-card.active {
+      color: var(--text-main);
+      background: rgba(0, 240, 255, 0.14);
+      --aug-border-bg: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hud-header" data-augmented-ui="tl-clip tr-clip bl-clip br-clip border">
+    <div class="hud-title">// AOT COMPILER CORE :: LLVM PIPELINE TELEMETRY</div>
+    <div class="controls">
+      <button id="btn-cpp" class="aug-btn active" data-augmented-ui="tl-clip br-clip border">C++ (Clang)</button>
+      <button id="btn-rust" class="aug-btn rust-mode" data-augmented-ui="tl-clip br-clip border">Rust (rustc)</button>
+      <button id="btn-compile" class="aug-btn" data-augmented-ui="tl-clip br-clip border">&#9654; Run Compile</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="code-panel" data-augmented-ui="tr-clip bl-clip border">
+      <div>
+        <div class="panel-label" id="lang-header">INPUT SOURCE // main.cpp</div>
+        <pre class="source-view" id="source-code"></pre>
+      </div>
+      <div class="stage-telemetry" id="telemetry-box">
+        <strong id="stage-name">READY // SELECT TARGET</strong>
+        <span id="stage-desc">Click "Run Compile" or any pipeline stage below to inspect IR transformations and binary emission.</span>
+      </div>
+    </aside>
+
+    <section class="canvas-shell" data-augmented-ui="tl-clip tr-clip bl-clip br-clip border">
+      <div id="pixi-mount"></div>
+    </section>
+  </main>
+
+  <footer class="pipeline-bar" id="step-bar">
+    <div class="step-card" data-step="0" data-augmented-ui="tl-clip br-clip border">01. LEXER / TOKENS</div>
+    <div class="step-card" data-step="1" data-augmented-ui="tl-clip br-clip border">02. AST / MACROS</div>
+    <div class="step-card" data-step="2" data-augmented-ui="tl-clip br-clip border">03. HIR / MIR BORROW</div>
+    <div class="step-card" data-step="3" data-augmented-ui="tl-clip br-clip border">04. LLVM IR (SSA)</div>
+    <div class="step-card" data-step="4" data-augmented-ui="tl-clip br-clip border">05. OPT PASSES</div>
+    <div class="step-card" data-step="5" data-augmented-ui="tl-clip br-clip border">06. ELF / PE BINARY</div>
+  </footer>
+
+  <script type="module">
+    import { createTimeline, animate, stagger, utils } from 'animejs';
+    import * as PIXI from 'pixi.js';
+
+    const PIPELINES = {
+      cpp: {
+        header: 'INPUT SOURCE // main.cpp (-O3 -std=c++23)',
+        accent: 0x00f0ff,
+        accentHex: '#00f0ff',
+        code: `#include <vector>\n#include <numeric>\n\nconstexpr int scale(int x) {\n  return (x << 1) + 4;\n}\n\nint main() {\n  std::vector<int> v{1, 2, 3, 4};\n  int sum = 0;\n  for (int n : v) sum += scale(n);\n  return sum;\n}`,
+        stages: [
+          { title: '01. PREPROCESSOR & LEXER', desc: 'Expands #include <vector> (~35k lines) and slices raw characters into keyword, identifier, and operator tokens.' },
+          { title: '02. CLANG AST & TEMPLATES', desc: 'Builds typed Abstract Syntax Tree, instantiates std::vector<int>, and folds constexpr scale() at compile time.' },
+          { title: '03. CLANG CODEGEN (SKIP MIR)', desc: 'C++ bypasses borrow-checking; Clang CodeGen lowers AST expressions directly toward LLVM IR basic blocks.' },
+          { title: '04. LLVM IR (SSA FORM)', desc: 'Emits platform-agnostic Static Single Assignment IR (%1 = shl i32 %0, 1) with infinite virtual registers.' },
+          { title: '05. LLVM -O3 PASS PIPELINE', desc: 'Inlines scale(), unrolls the 4-element loop, eliminates heap allocation, and constant-folds result to 28.' },
+          { title: '06. LLD LINKER -> NATIVE BINARY', desc: 'Emits x86_64 machine code (mov eax, 28; ret), links CRT startup stubs, and writes .text/.rodata sections.' }
+        ]
+      },
+      rust: {
+        header: 'INPUT SOURCE // main.rs (--release)',
+        accent: 0xff9d00,
+        accentHex: '#ff9d00',
+        code: `fn scale(x: i32) -> i32 {\n  (x << 1) + 4\n}\n\nfn main() {\n  let v = vec![1, 2, 3, 4];\n  let sum: i32 = v.iter()\n    .map(|&n| scale(n))\n    .sum();\n  println!("{}", sum);\n}`,
+        stages: [
+          { title: '01. LEXER & MACRO EXPANSION', desc: 'Tokenizes source and expands declarative macros (vec![] and println!{}) into raw token trees.' },
+          { title: '02. AST -> HIR LOWERING', desc: 'Desugars for-loops and iterator chains into High-Level IR; resolves traits (Iterator, Sum) and types.' },
+          { title: '03. MIR & BORROW CHECKER', desc: 'Builds Mid-Level IR Control Flow Graph; proves &n borrows never outlive vector v without runtime GC.' },
+          { title: '04. MONOMORPHIZATION -> LLVM IR', desc: 'Generates specialized machine-typed functions for Map<Iter<i32>> and emits SSA LLVM IR.' },
+          { title: '05. LLVM OPT & VECTORIZATION', desc: 'Fuses iterator adapters (zero-cost abstraction) into a single tight SIMD/scalar loop with bounds checks elided.' },
+          { title: '06. RUST-LLD -> NATIVE BINARY', desc: 'Compiles to target object code, links std panic/format symbols, and outputs stripped native executable.' }
+        ]
+      }
+    };
+
+    let currentLang = 'cpp';
+    let masterTl = null;
+
+    // Initialize PixiJS v8 Application
+    const mount = document.getElementById('pixi-mount');
+    const app = new PIXI.Application();
+    await app.init({
+      width: 960,
+      height: 500,
+      background: '#050914',
+      antialias: true
+    });
+    mount.appendChild(app.canvas);
+
+    // Draw subtle sci-fi background grid
+    const gridGfx = new PIXI.Graphics();
+    for (let x = 0; x <= 960; x += 40) {
+      gridGfx.moveTo(x, 0).lineTo(x, 500).stroke({ width: 1, color: 0x0f1f3d, alpha: 0.6 });
+    }
+    for (let y = 0; y <= 500; y += 40) {
+      gridGfx.moveTo(0, y).lineTo(960, y).stroke({ width: 1, color: 0x0f1f3d, alpha: 0.6 });
+    }
+    app.stage.addChild(gridGfx);
+
+    // Node coordinates for the 6 compiler stages
+    const nodeCoords = [
+      { x: 110, y: 150, label: 'LEXER' },
+      { x: 310, y: 150, label: 'AST' },
+      { x: 510, y: 150, label: 'HIR / MIR' },
+      { x: 710, y: 150, label: 'LLVM IR' },
+      { x: 710, y: 350, label: 'OPT -O3' },
+      { x: 310, y: 350, label: 'BINARY' }
+    ];
+
+    const busLayer = new PIXI.Container();
+    const nodeLayer = new PIXI.Container();
+    const packetLayer = new PIXI.Container();
+    app.stage.addChild(busLayer, nodeLayer, packetLayer);
+
+    // Build Circuit Traces & Stage Nodes
+    const nodes = [];
+    const traceProgress = [];
+
+    nodeCoords.forEach((pt, idx) => {
+      // Draw connecting bus trace to next node
+      if (idx < nodeCoords.length - 1) {
+        const next = nodeCoords[idx + 1];
+        const trace = new PIXI.Graphics();
+        const state = { t: 0, from: pt, to: next, gfx: trace, color: 0x00f0ff };
+        traceProgress.push(state);
+        busLayer.addChild(trace);
+      }
+
+      // Create beveled HUD node container
+      const container = new PIXI.Container();
+      container.x = pt.x;
+      container.y = pt.y;
+      container.eventMode = 'static';
+      container.cursor = 'pointer';
+
+      const hexBox = new PIXI.Graphics()
+        .poly([-62, -26, 50, -26, 62, -14, 62, 26, -50, 26, -62, 14])
+        .fill({ color: 0x0a162b, alpha: 0.95 })
+        .stroke({ width: 2, color: 0x1e3a5f });
+
+      const glowRing = new PIXI.Graphics()
+        .poly([-66, -30, 52, -30, 66, -16, 66, 30, -52, 30, -66, 16])
+        .stroke({ width: 2, color: 0x00f0ff, alpha: 0 });
+
+      const titleText = new PIXI.Text({
+        text: pt.label,
+        style: {
+          fontFamily: 'Consolas, monospace',
+          fontSize: 13,
+          fontWeight: 'bold',
+          fill: '#d8f3ff',
+          letterSpacing: 1
+        }
+      });
+      titleText.anchor.set(0.5);
+
+      container.addChild(hexBox, glowRing, titleText);
+      container.on('pointerdown', () => jumpToStage(idx));
+      nodeLayer.addChild(container);
+
+      nodes.push({ container, hexBox, glowRing, titleText, pt });
+    });
+
+    // Create pool of 18 glowing data packets (tokens -> IR -> machine bytes)
+    const packets = Array.from({ length: 18 }, () => {
+      const p = new PIXI.Graphics()
+        .rect(-5, -5, 10, 10)
+        .fill(0x00f0ff);
+      p.alpha = 0;
+      packetLayer.addChild(p);
+      return p;
+    });
+
+    // Redraw animated bus lines on Pixi ticker
+    app.ticker.add(() => {
+      for (const tr of traceProgress) {
+        tr.gfx.clear();
+        // Base dim track
+        tr.gfx.moveTo(tr.from.x, tr.from.y).lineTo(tr.to.x, tr.to.y)
+          .stroke({ width: 2, color: 0x162b4d });
+
+        // Animated active energy beam
+        if (tr.t > 0.001) {
+          const curX = tr.from.x + (tr.to.x - tr.from.x) * tr.t;
+          const curY = tr.from.y + (tr.to.y - tr.from.y) * tr.t;
+          tr.gfx.moveTo(tr.from.x, tr.from.y).lineTo(curX, curY)
+            .stroke({ width: 3, color: tr.color, alpha: 0.95 });
+        }
+      }
+    });
+
+    function highlightStageUI(stepIdx) {
+      const cfg = PIPELINES[currentLang];
+      const stageData = cfg.stages[stepIdx];
+      document.getElementById('stage-name').textContent = stageData.title;
+      document.getElementById('stage-name').style.color = cfg.accentHex;
+      document.getElementById('stage-desc').textContent = stageData.desc;
+
+      document.querySelectorAll('.step-card').forEach((card, i) => {
+        card.classList.toggle('active', i === stepIdx);
+        card.style.setProperty('--aug-border-bg', i === stepIdx ? cfg.accentHex : 'rgba(100,130,158,0.4)');
+      });
+
+      nodes.forEach((n, i) => {
+        n.glowRing.alpha = i === stepIdx ? 1 : 0.15;
+        n.glowRing.tint = cfg.accent;
+      });
+    }
+
+    function runCompilation() {
+      if (masterTl) masterTl.pause();
+
+      const cfg = PIPELINES[currentLang];
+      document.getElementById('lang-header').textContent = cfg.header;
+      document.getElementById('source-code').textContent = cfg.code;
+      document.getElementById('source-code').style.borderLeftColor = cfg.accentHex;
+
+      // Reset traces & packets
+      traceProgress.forEach(tr => {
+        tr.t = 0;
+        tr.color = cfg.accent;
+      });
+
+      packets.forEach((p, idx) => {
+        p.tint = cfg.accent;
+        p.x = nodeCoords[0].x + utils.random(-25, 25);
+        p.y = nodeCoords[0].y + utils.random(-15, 15);
+        p.alpha = 0;
+        p.scale.set(1);
+      });
+
+      masterTl = createTimeline({
+        defaults: { ease: 'inOutQuad' }
+      });
+
+      // Stage 0: Burst tokens at Lexer
+      masterTl.add(packets, {
+        alpha: [0, 1],
+        scale: [0.2, 1.1],
+        duration: 350,
+        delay: stagger(20),
+        onBegin: () => highlightStageUI(0)
+      });
+
+      // Traverse Stages 1 through 5
+      for (let s = 0; s < traceProgress.length; s++) {
+        const targetPt = nodeCoords[s + 1];
+        const nextStageIdx = s + 1;
+
+        // Draw bus trace
+        masterTl.add(traceProgress[s], {
+          t: [0, 1],
+          duration: 420,
+          onBegin: () => highlightStageUI(nextStageIdx)
+        });
+
+        // Fly packets along bus & morph shape at IR/Binary stages
+        masterTl.add(packets, {
+          x: () => targetPt.x + utils.random(-28, 28),
+          y: () => targetPt.y + utils.random(-14, 14),
+          rotation: nextStageIdx * 0.8,
+          scale: nextStageIdx === 4 ? 0.65 : nextStageIdx === 5 ? 1.35 : 1,
+          duration: 480,
+          delay: stagger(18)
+        }, '-=260');
+
+        // Pulse target node ring
+        masterTl.add(nodes[nextStageIdx].container.scale, {
+          x: [1, 1.14, 1],
+          y: [1, 1.14, 1],
+          duration: 300
+        }, '-=220');
+      }
+    }
+
+    function jumpToStage(idx) {
+      if (!masterTl) runCompilation();
+      masterTl.pause();
+      const targetPt = nodeCoords[idx];
+      const cfg = PIPELINES[currentLang];
+
+      traceProgress.forEach((tr, i) => {
+        tr.color = cfg.accent;
+        tr.t = i < idx ? 1 : 0;
+      });
+
+      animate(packets, {
+        alpha: 1,
+        x: () => targetPt.x + utils.random(-24, 24),
+        y: () => targetPt.y + utils.random(-12, 12),
+        scale: idx === 5 ? 1.35 : 0.95,
+        duration: 400,
+        delay: stagger(15),
+        ease: 'outBack'
+      });
+
+      highlightStageUI(idx);
+    }
+
+    // Wire UI Buttons
+    document.getElementById('btn-cpp').addEventListener('click', (e) => {
+      currentLang = 'cpp';
+      e.target.classList.add('active');
+      document.getElementById('btn-rust').classList.remove('active');
+      runCompilation();
+    });
+
+    document.getElementById('btn-rust').addEventListener('click', (e) => {
+      currentLang = 'rust';
+      e.target.classList.add('active');
+      document.getElementById('btn-cpp').classList.remove('active');
+      runCompilation();
+    });
+
+    document.getElementById('btn-compile').addEventListener('click', runCompilation);
+
+    document.querySelectorAll('.step-card').forEach((card) => {
+      card.addEventListener('click', () => jumpToStage(Number(card.dataset.step)));
+    });
+
+    // Boot initial compilation sequence
+    runCompilation();
+  </script>
+</body>
+</html>
