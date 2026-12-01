@@ -1,0 +1,21 @@
+{
+  "name": "viz-eip-arch-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic PixiJS v8 + Anime.js v4 + Augmented visual simulation engine for Enterprise Integration Patterns (@viz-eip) and Distributed Systems Architectural Primitives (@viz-arch).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/simEngine.test.js"
+  },
+  "dependencies": {
+    "animejs": "^4.5.0",
+    "pixi-filters": "^6.1.5",
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

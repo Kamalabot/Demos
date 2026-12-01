@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Viz EIP &amp; Architectural Primitives Animation Studio</title>
+    <link rel="stylesheet" href="/src/styles/studio.css" />
+  </head>
+  <body class="studio-page">
+    <header class="toolbar">
+      <span class="brand">@VIZ-EIP / @VIZ-ARCH</span>
+      <nav class="nav-tabs" aria-label="Workspace Views">
+        <a class="nav-tab active" href="./index.html">Studio Canvas</a>
+        <a class="nav-tab" href="./library.html">Component Library (65 EIP + 11 Primitives)</a>
+      </nav>
+      <select id="scene-select" aria-label="Select Blueprint"></select>
+      <button id="btn-play" class="primary-play">⏸ Pause</button>
+      <button id="btn-reset">⏮ Reset</button>
+      <button id="btn-fit">⊞ Fit Scene</button>
+      <button id="btn-zoom-macro">Macro</button>
+      <button id="btn-zoom-meso" class="active">Meso</button>
+      <button id="btn-zoom-micro">Micro</button>
+      <button id="btn-theme">Theme: Dark HUD</button>
+      <button id="btn-export-png">Export PNG</button>
+      <span class="spacer"></span>
+    </header>
+
+    <main class="workspace">
+      <div id="canvas-host">
+        <div id="lod-pill">LOD: MESO · 1.00x</div>
+        <div id="hint-pill">Drag canvas to Pan · Scroll wheel to Zoom · Open "Component Library" to inspect all 76 assets</div>
+      </div>
+      <aside class="inspector" id="hud-inspector">
+        <div class="section-title">INITIALIZING ENGINE...</div>
+      </aside>
+    </main>
+
+    <footer class="timeline-bar">
+      <div class="scrubber-row">
+        <span style="font-size: 11px; color: #94a3b8; font-weight: 700">DETERMINISTIC TIMELINE</span>
+        <input id="seek-slider" type="range" min="0" max="18000" step="100" value="0" />
+        <span id="time-readout">0.0s / 18.0s</span>
+      </div>
+      <div id="log-drawer"></div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

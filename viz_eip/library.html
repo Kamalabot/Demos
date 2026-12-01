@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Component Library Inspector · @viz-eip &amp; @viz-arch</title>
+    <link rel="stylesheet" href="/src/styles/studio.css" />
+  </head>
+  <body class="library-page">
+    <header class="toolbar">
+      <span class="brand">@VIZ-EIP / @VIZ-ARCH</span>
+      <nav class="nav-tabs" aria-label="Workspace Views">
+        <a class="nav-tab" href="./index.html">Studio Canvas</a>
+        <a class="nav-tab active" href="./library.html">Component Library (65 EIP + 11 Primitives)</a>
+      </nav>
+      <button id="lib-play" class="primary-play">⏸ Pause</button>
+      <button id="lib-fit">⊞ Center Asset</button>
+      <button id="lib-zoom-in">+ Zoom In</button>
+      <button id="lib-zoom-out">- Zoom Out</button>
+      <button id="lib-theme">Theme: Dark HUD</button>
+    </header>
+
+    <main class="layout">
+      <aside class="catalog-pane">
+        <div class="tab-strip">
+          <button id="tab-arch" class="active">11 Primitives</button>
+          <button id="tab-eip">65 EIP</button>
+          <button id="tab-pkt">5 Packets</button>
+        </div>
+        <div class="filter-row">
+          <input id="lib-search" type="search" placeholder="Search patterns, Kafka, Lambda, PLC..." />
+          <select id="lib-cat-filter" style="display: none"></select>
+        </div>
+        <div id="catalog-list"></div>
+      </aside>
+
+      <section class="stage-pane">
+        <div class="state-bar" id="fault-bar">
+          <span>SIMULATE STATE:</span>
+          <button data-fault="healthy" class="active">Healthy Flow</button>
+          <button data-fault="cpu_saturation">CPU Saturation</button>
+          <button data-fault="partition_skew">Partition Skew</button>
+          <button data-fault="poison_pill">Poison Pill -> DLQ</button>
+          <button data-fault="lock_contention">DB Lock Contention</button>
+          <button data-fault="retry_storm">Retry Storm / Breaker</button>
+          <button data-fault="cache_stampede">Cache Stampede</button>
+        </div>
+        <div id="inspect-canvas-host">
+          <div id="inspect-lod-pill">INSPECTOR · MESO · 1.35x</div>
+        </div>
+      </section>
+
+      <aside class="detail-pane" id="detail-pane"></aside>
+    </main>
+
+    <script type="module" src="/src/libraryPage.js"></script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+/**
+ * @fileoverview Blueprint 2: Cloud-Native Serverless Edge (Generous Pipe Spacing).
+ */
+
+export const blueprint2ServerlessEdge = {
+  id: 'blueprint-2-serverless-edge',
+  title: 'Blueprint 2: Envoy/API GW -> Lambda -> SQS -> DynamoDB/S3',
+  description:
+    'Serverless edge architecture showcasing Lambda Cold Starts, DynamoDB IOPS limits, Retry Storms, and Circuit Breaking.',
+  durationMs: 20000,
+  meta: {
+    seed: 108,
+    fps: 60,
+    resolution: [1920, 1080],
+    theme: 'dark-hud',
+    zoomPreset: 'meso',
+  },
+  zones: [
+    { id: 'z_edge', label: '5. Edge, Mesh & Consensus', x: 25, y: 20, width: 535, height: 420, color: 0xa855f7 },
+    { id: 'z_queue_fn', label: '3. Queue Buffer & 1. Serverless Compute', x: 620, y: 175, width: 720, height: 425, color: 0xf59e0b },
+    { id: 'z_med_store', label: '4. Claim Check & 2. Durable State', x: 1400, y: 175, width: 650, height: 425, color: 0x10b981 },
+  ],
+  primitives: [
+    {
+      id: 'raft_consul',
+      kind: 'consensus',
+      variant: 'consul-etcd',
+      label: 'Config Quorum',
+      position: { x: 175, y: 45 },
+      capacity: {},
+    },
+    {
+      id: 'envoy_edge',
+      kind: 'edge_control',
+      variant: 'envoy-apigw-iam',
+      label: 'Envoy + API GW + IAM',
+      isSource: true,
+      emitIntervalMs: 1400,
+      position: { x: 45, y: 240 },
+      capacity: { maxConcurrency: 64 },
+    },
+    {
+      id: 'service_mesh',
+      kind: 'service_mesh',
+      variant: 'istio-sidecar',
+      label: 'mTLS Mesh',
+      position: { x: 380, y: 246 },
+      capacity: {},
+    },
+    {
+      id: 'sqs_queue',
+      kind: 'event_log',
+      variant: 'sqs',
+      label: 'Amazon SQS',
+      position: { x: 645, y: 235 },
+      capacity: { partitions: 2, bufferSize: 40 },
+    },
+    {
+      id: 'lambda_fn',
+      kind: 'compute',
+      variant: 'lambda',
+      label: 'AWS Lambda',
+      position: { x: 1090, y: 240 },
+      capacity: { maxConcurrency: 10, bufferSize: 20 },
+    },
+    {
+      id: 'claim_check_node',
+      kind: 'mediation_eip',
+      variant: 'eventbridge',
+      label: 'Claim Check Router',
+      position: { x: 1425, y: 240 },
+      capacity: {},
+      embeddedEip: [{ id: 'cc_1', pattern: 'claim_check', label: 'Claim Check' }],
+    },
+    {
+      id: 's3_bucket',
+      kind: 'durable_state',
+      variant: 's3',
+      label: 'Amazon S3 Blob',
+      isSink: true,
+      position: { x: 1435, y: 425 },
+      capacity: {},
+    },
+    {
+      id: 'dynamo_db',
+      kind: 'durable_state',
+      variant: 'dynamodb',
+      label: 'DynamoDB Table',
+      isSink: true,
+      position: { x: 1815, y: 235 },
+      capacity: { iopsLimit: 3000 },
+    },
+  ],
+  standaloneEip: [
+    {
+      id: 'sqs_dlq',
+      pattern: 'dlq',
+      label: 'SQS Dead Letter',
+      isSink: true,
+      position: { x: 1130, y: 450 },
+      ports: { in: ['IN'], out: [] },
+    },
+  ],
+  channels: [
+    { id: 'c_edge_mesh', from: 'envoy_edge:OUT', to: 'service_mesh:IN', channelType: 'point_to_point', datatype: 'JSON', latencyMs: 1150 },
+    { id: 'c_mesh_sqs', from: 'service_mesh:OUT', to: 'sqs_queue:IN', channelType: 'guaranteed', latencyMs: 1250 },
+    { id: 'c_sqs_lambda', from: 'sqs_queue:OUT', to: 'lambda_fn:IN', channelType: 'point_to_point', latencyMs: 1350 },
+    { id: 'c_lambda_cc', from: 'lambda_fn:OUT', to: 'claim_check_node:IN', channelType: 'point_to_point', latencyMs: 1300 },
+    { id: 'c_cc_s3', from: 'claim_check_node:SIDE_IO', to: 's3_bucket:IN', channelType: 'return_reply', latencyMs: 1300 },
+    { id: 'c_cc_ddb', from: 'claim_check_node:OUT', to: 'dynamo_db:IN', channelType: 'guaranteed', latencyMs: 1350 },
+    { id: 'c_lambda_dlq', from: 'lambda_fn:ERR', to: 'sqs_dlq:IN', channelType: 'dlq', latencyMs: 1400 },
+  ],
+  faults: [
+    { atMs: 5200, durationMs: 4600, targetId: 'dynamo_db', fault: 'iops_limit', intensity: 0.95 },
+    { atMs: 6000, durationMs: 4400, targetId: 'envoy_edge', fault: 'retry_storm', intensity: 0.9 },
+  ],
+  augmented: {
+    otelTracing: true,
+    hudMetrics: [
+      { targetId: 'envoy_edge', metric: 'rps' },
+      { targetId: 'lambda_fn', metric: 'cpu' },
+      { targetId: 'dynamo_db', metric: 'p99' },
+      { targetId: 'sqs_queue', metric: 'lag' },
+    ],
+    callouts: [
+      { atMs: 6200, durationMs: 3600, targetId: 'envoy_edge', text: 'Retry Storm -> Envoy Circuit Breaker snaps OPEN (503 fast-fail) to protect DynamoDB!', zoom: 'meso' },
+      { atMs: 10800, durationMs: 3000, targetId: 'envoy_edge', text: 'Cooldown Elapsed: Breaker enters HALF-OPEN, verifies 1 probe, and restores CLOSED.', zoom: 'meso' },
+    ],
+  },
+};
