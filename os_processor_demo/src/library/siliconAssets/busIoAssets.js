@@ -6,8 +6,11 @@ function createBusBase(title, subtitle, accent, opts = {}) {
   const w = opts.w ?? 206;
   const h = opts.h ?? 44;
   const root = new PIXI.Container();
+  root.label = title.toLowerCase().replace(/\s+/g, '-');
   const gfx = new PIXI.Graphics();
+  gfx.label = 'bus-lanes';
   const lbl = createLabel(`${title} · ${subtitle}`, 10, 6, { size: 9, color: accent, weight: '700' });
+  lbl.label = 'bus-label';
   root.addChild(gfx, lbl);
 
   let isActive = false;
@@ -55,8 +58,11 @@ export function createControlBus(opts = {}) {
 /** 39. Animated Game-Style Energy Signal Packet (64B block, IRQ bolt, or Opcode capsule) */
 export function createSignalPacket({ label = '64B', color = SILICON_THEME.cyan, w = 78, h = 26 } = {}) {
   const root = new PIXI.Container();
+  root.label = 'signal-packet';
   const gfx = new PIXI.Graphics();
+  gfx.label = 'packet-capsule';
   const txt = createLabel(label, 8, 0, { size: 9.5, color, anchor: 0.5, weight: '700' });
+  txt.label = 'packet-label';
   root.addChild(gfx, txt);
 
   let curTint = color;

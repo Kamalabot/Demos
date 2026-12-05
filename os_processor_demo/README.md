@@ -60,4 +60,15 @@ All **45 PixiJS v8 hardware & silicon components** are packaged as a standalone,
 - **OS & MMU (8)**: `MmuUnit`, `PageTableLookup`, `TlbCache`, `IdtVectorTable`, `ApicTimer`, `SyscallGate`, `InterruptLineIrq`, `ContextSwitchFrame`
 - **Buses & I/O (10)**: `DataBus`, `AddressBus`, `ControlBus`, `SignalPacket`, `CrystalOscillator`, `PcieLane`, `NvmeController`, `UartConsole`, `BranchPredictor`, `StatusFlagsRegister`
 
-Click **"Silicon Asset Library (45)"** in the top bar of the app to browse live interactive previews and copy standalone usage snippets.
+Click **"Silicon Asset Library (45)"** in the top bar of the app to browse live previews, or click **"Inspect ↗"** on any asset card to open the dedicated **Inspector & Export Studio** (`inspector.html?asset=<AssetId>`).
+
+### JS & SVG Export Support
+
+Every component in `src/library/siliconAssets/` supports both **JS (PixiJS v8)** and **vector SVG** export:
+
+- **Programmatic SVG API (`src/library/siliconAssets/svgExporter.js`)**:
+  - `exportAssetToSvg(container, options)` — Serializes any live PixiJS v8 asset instance into a full `<svg>` document plus hierarchical layer groups and individual shape/text nodes.
+  - `exportCatalogAssetToSvg(assetId, state, options)` — Instantiates any of the 45 catalog assets by ID, applies state, and returns `{ svg, viewBox, layers, flatShapes, stats }`.
+- **Dedicated Inspector Page (`inspector.html`)**:
+  - **JS Level**: Copy or download `.js` PixiJS v8 usage snippets, programmatic SVG export API code, and hardware port/state contract JSON with live JSON state overrides.
+  - **SVG Level**: Copy or download the **entire element `.svg`**, plus inspect and copy **individual layer groups (`<g>`)** and **individual shape layers (`<rect>`, `<circle>`, `<polygon>`, `<path>`, `<text>`)** as either standalone `<svg>` files or raw SVG tags.

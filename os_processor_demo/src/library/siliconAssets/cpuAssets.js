@@ -316,11 +316,19 @@ export function createMultiplexer(opts = {}) {
   const w = opts.w ?? 150;
   const h = opts.h ?? 86;
   const root = new PIXI.Container();
+  root.label = 'multiplexer';
   const gfx = new PIXI.Graphics();
+  gfx.label = 'mux-schematic';
   const title = createLabel('MUX SWITCH', w / 2, 11, { size: 9, color: SILICON_THEME.amber, anchor: 0.5, weight: '700' });
+  title.label = 'title-label';
   const ops = ['AND', 'OR', 'XOR', 'ADD'];
-  const opLabels = ops.map((op, i) => createLabel(op, 14, 24 + i * 13, { size: 8, color: SILICON_THEME.textMuted }));
+  const opLabels = ops.map((op, i) => {
+    const lbl = createLabel(op, 14, 24 + i * 13, { size: 8, color: SILICON_THEME.textMuted });
+    lbl.label = `op-label-${op.toLowerCase()}`;
+    return lbl;
+  });
   const selLbl = createLabel('EN_ADD=1V', w / 2, h - 10, { size: 7.5, color: SILICON_THEME.amber, anchor: 0.5, weight: '700' });
+  selLbl.label = 'selector-label';
   root.addChild(gfx, title, ...opLabels, selLbl);
 
   let selectedIdx = 3;

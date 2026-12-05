@@ -4,9 +4,13 @@ import { createLabel, createSiliconModule, drawBitStrip, drawPortNodes, SILICON_
 /** Shared symbolic IEEE/ANSI Logic Gate with animated current beads along 1.0V / 0.0V wires. */
 function createGateBase(name, drawShape, { inputs = 2, w = 96, h = 54 } = {}) {
   const root = new PIXI.Container();
+  root.label = `gate-${name.toLowerCase()}`;
   const gfx = new PIXI.Graphics();
+  gfx.label = 'gate-schematic';
   const title = createLabel(name, w / 2, h / 2, { size: 9.5, color: SILICON_THEME.textMain, anchor: 0.5, weight: '700' });
+  title.label = 'gate-symbol-label';
   const outLbl = createLabel('0V', w + 4, h / 2, { size: 8.5, color: SILICON_THEME.slate, anchor: 0 });
+  outLbl.label = 'output-voltage-label';
   outLbl.anchor.set(0, 0.5);
   root.addChild(gfx, title, outLbl);
 

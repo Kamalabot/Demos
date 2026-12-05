@@ -120,8 +120,8 @@
   <div id="asset-gallery-modal" class="gallery-modal">
     <div class="gallery-head">
       <div>
-        <div class="brand-title">REUSABLE SILICON ASSET LIBRARY (45 PixiJS v8 Components)</div>
-        <div class="brand-sub">Import from ./src/library/siliconAssets/index.js in any PixiJS v8 project</div>
+        <div class="brand-title">REUSABLE SILICON ASSET LIBRARY (45 PixiJS v8 Components — JS &amp; SVG)</div>
+        <div class="brand-sub">Import JS from ./src/library/siliconAssets/index.js or click Inspect ↗ on any asset for JS &amp; layered SVG export</div>
       </div>
       <button id="btn-close-gallery" class="btn rose">✕ Close</button>
     </div>
@@ -129,9 +129,12 @@
       <div id="gallery-live-stage" class="gallery-live-stage"></div>
       <div class="gallery-live-info">
         <div id="gallery-live-title" class="asset-name">Live Inspector</div>
-        <button id="gallery-live-toggle" class="btn primary">Toggle Active State</button>
+        <div class="gallery-live-actions">
+          <button id="gallery-live-toggle" class="btn">Toggle State</button>
+          <a id="gallery-live-open-page" class="btn primary" href="./inspector.html?asset=ProgramCounter&active=1" target="_blank" rel="noopener noreferrer">Open Inspector ↗</a>
+        </div>
       </div>
-      <pre id="gallery-code" class="code-drawer">// Click "Inspect Live" on any asset below to animate it and copy its snippet.</pre>
+      <pre id="gallery-code" class="code-drawer">// Click a preview to test live, or click "Inspect ↗" on any asset to open the JS &amp; SVG Export Inspector page.</pre>
     </div>
     <div id="gallery-filters" class="gallery-filters"></div>
     <div id="gallery-grid" class="gallery-grid"></div>

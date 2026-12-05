@@ -137,13 +137,21 @@ export function createSiliconModule({
   root.cursor = 'pointer';
 
   const bg = new PIXI.Graphics();
+  bg.label = 'module-body';
   const pinsGfx = new PIXI.Graphics();
+  pinsGfx.label = 'ic-pins';
   const headerBar = new PIXI.Graphics();
+  headerBar.label = 'header-bar';
   const ledGfx = new PIXI.Graphics();
+  ledGfx.label = 'status-led';
   const symbolLayer = new PIXI.Container();
+  symbolLayer.label = 'symbol-schematic';
   const titleText = createLabel(title, 18, 6, { size: 10, color: accent, weight: '700' });
+  titleText.label = 'title-label';
   const subText = createLabel(subtitle, 10, h - 16, { size: 9.5, color: SILICON_THEME.textMuted, weight: '500' });
+  subText.label = 'subtitle-label';
   const statusText = createLabel('', w - 8, 6, { size: 9, color: SILICON_THEME.textMain, weight: '700' });
+  statusText.label = 'status-badge';
   statusText.anchor.set(1, 0);
 
   let isActive = false;

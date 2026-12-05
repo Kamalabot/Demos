@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silicon Asset Inspector — JS &amp; SVG Export Studio</title>
+  <link rel="stylesheet" href="./src/styles/hud.css" />
+  <link rel="stylesheet" href="./src/styles/inspector.css" />
+</head>
+<body class="inspector-body">
+  <div class="insp-shell">
+    <!-- Top Bar -->
+    <header class="hud-panel insp-topbar" data-augmented-ui="tl-clip br-clip border">
+      <div class="insp-brand">
+        <div class="brand-title">SILICON ASSET INSPECTOR // JS &amp; SVG EXPORT STUDIO</div>
+        <div id="insp-subtitle" class="brand-sub">Inspect live PixiJS v8 assets, edit state, and export JS or layered SVG</div>
+      </div>
+
+      <div class="insp-nav-controls">
+        <button id="btn-prev-asset" class="btn" title="Previous Asset">◀</button>
+        <select id="asset-selector" class="insp-select" aria-label="Select Silicon Asset"></select>
+        <button id="btn-next-asset" class="btn" title="Next Asset">▶</button>
+        <a href="./index.html" class="btn primary">← Back to Visualizer</a>
+      </div>
+    </header>
+
+    <!-- Hardware Metadata & Quick Controls Bar -->
+    <section class="hud-panel insp-meta-bar" data-augmented-ui="tl-clip br-clip border">
+      <div class="insp-meta-info">
+        <span id="meta-category" class="insp-pill amber">CATEGORY</span>
+        <span id="meta-domain" class="insp-pill cyan">DOMAIN</span>
+        <span id="meta-ports" class="insp-pill emerald">PORTS</span>
+        <span id="meta-significance" class="insp-sig">Loading hardware definition...</span>
+      </div>
+      <div class="insp-quick-actions">
+        <button id="btn-toggle-active" class="btn primary">Active State</button>
+        <button id="btn-toggle-play" class="btn">⏸ Pause Ticker</button>
+        <button id="btn-capture-frame" class="btn amber" title="Sync SVG from current animated frame">⟳ Sync Frame to SVG</button>
+        <button id="btn-copy-js-quick" class="btn">Copy JS</button>
+        <button id="btn-copy-svg-quick" class="btn primary">Copy Entire SVG</button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Studio -->
+    <div class="insp-workspace">
+      <!-- Left Column: Live PixiJS + Live Vector SVG Preview + State Editor -->
+      <div class="insp-left-col">
+        <section class="hud-panel insp-card" data-augmented-ui="tl-clip br-clip border">
+          <div class="insp-card-head">
+            <span class="section-label">1. Live PixiJS v8 Preview (JS Runtime)</span>
+            <span id="pixi-dims" class="insp-mono-badge">--</span>
+          </div>
+          <div id="insp-pixi-stage" class="insp-stage-box"></div>
+        </section>
+
+        <section class="hud-panel insp-card insp-svg-preview-card" data-augmented-ui="tl-clip br-clip border">
+          <div class="insp-card-head">
+            <span class="section-label">2. Live Vector SVG Preview (Hover Layers to Highlight)</span>
+            <div class="insp-zoom-group">
+              <button class="mini-btn zoom-btn" data-zoom="1">1x</button>
+              <button class="mini-btn zoom-btn active" data-zoom="2">2x</button>
+              <button class="mini-btn zoom-btn" data-zoom="3">3x</button>
+              <label class="insp-check">
+                <input id="chk-svg-bg" type="checkbox" checked />
+                <span>#070b12 BG</span>
+              </label>
+              <select id="sel-svg-pad" class="insp-mini-select" title="SVG Padding">
+                <option value="0">Pad 0</option>
+                <option value="6" selected>Pad 6</option>
+                <option value="12">Pad 12</option>
+              </select>
+            </div>
+          </div>
+          <div id="insp-svg-viewport" class="insp-svg-viewport">
+            <div id="insp-svg-stage" class="insp-svg-stage"></div>
+          </div>
+          <div id="insp-highlight-info" class="insp-highlight-bar">Hover or click any shape layer on the right to inspect its geometry and bounding box.</div>
+        </section>
+
+        <section class="hud-panel insp-card" data-augmented-ui="tl-clip br-clip border">
+          <div class="insp-card-head">
+            <span class="section-label">3. Live State Override (Updates JS &amp; SVG)</span>
+            <div class="insp-btn-row">
+              <button id="btn-apply-state" class="mini-btn primary">Apply JSON</button>
+              <button id="btn-reset-state" class="mini-btn">Reset Demo</button>
+            </div>
+          </div>
+          <textarea id="state-editor" class="insp-state-textarea" spellcheck="false"></textarea>
+          <div id="state-error" class="insp-error-msg"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: JS Level Export + SVG Level Export (Entire & Shape Layer Level) -->
+      <div class="insp-right-col">
+        <!-- JS Level Export -->
+        <section class="hud-panel insp-card" data-augmented-ui="tl-clip br-clip border">
+          <div class="insp-card-head">
+            <span class="section-label">JS Level Export (PixiJS v8 &amp; Programmatic SVG)</span>
+            <div class="insp-btn-row">
+              <button class="mini-btn js-tab active" data-jstab="usage">PixiJS Usage</button>
+              <button class="mini-btn js-tab" data-jstab="svgapi">SVG API (JS)</button>
+              <button class="mini-btn js-tab" data-jstab="contract">Contract JSON</button>
+              <button id="btn-copy-js" class="mini-btn primary">Copy JS</button>
+              <button id="btn-download-js" class="mini-btn">Download .js</button>
+            </div>
+          </div>
+          <pre id="js-code-output" class="code-drawer insp-code-box"></pre>
+        </section>
+
+        <!-- SVG Level Export: Entire Element + Shape Layer Level -->
+        <section class="hud-panel insp-card insp-svg-export-card" data-augmented-ui="tl-clip br-clip border">
+          <div class="insp-card-head">
+            <div>
+              <span class="section-label">SVG Level Export — Entire Element &amp; Shape Layers</span>
+              <span id="svg-stats-badge" class="insp-mono-badge">--</span>
+            </div>
+            <div class="insp-btn-row">
+              <button id="btn-copy-entire-svg" class="mini-btn primary">Copy Entire SVG</button>
+              <button id="btn-download-svg" class="mini-btn">Download .svg</button>
+            </div>
+          </div>
+
+          <!-- Sub-tabs inside SVG Export -->
+          <div class="insp-svg-subbar">
+            <div class="insp-btn-row">
+              <button class="mini-btn svg-view-tab active" data-svgtab="layers">Shape Layers Tree</button>
+              <button class="mini-btn svg-view-tab" data-svgtab="entire">Entire SVG Markup</button>
+            </div>
+            <label class="insp-check" title="When copying a single shape/layer SVG, crop viewBox tightly around that shape instead of keeping asset-aligned viewBox">
+              <input id="chk-tight-crop" type="checkbox" />
+              <span>Tight-crop layer SVG</span>
+            </label>
+          </div>
+
+          <!-- Shape Layer Level Explorer -->
+          <div id="svg-layers-panel" class="insp-layers-panel">
+            <div class="insp-layer-toolbar">
+              <input id="layer-filter-input" class="insp-search" type="text" placeholder="Filter layers or tags (e.g. rect, circle, text, pins)..." />
+              <button id="btn-expand-all" class="mini-btn">Expand All</button>
+              <button id="btn-collapse-all" class="mini-btn">Collapse</button>
+              <button id="btn-show-all-layers" class="mini-btn">Show All</button>
+            </div>
+            <div id="layer-tree-list" class="insp-layer-tree"></div>
+            <div class="insp-selected-shape-box">
+              <div class="insp-card-head">
+                <span id="selected-shape-title" class="section-label">Selected Shape / Layer SVG</span>
+                <div class="insp-btn-row">
+                  <button id="btn-copy-sel-svg" class="mini-btn primary" disabled>Copy Layer SVG</button>
+                  <button id="btn-copy-sel-tag" class="mini-btn" disabled>Copy Tag</button>
+                </div>
+              </div>
+              <pre id="selected-shape-code" class="code-drawer insp-mini-code">// Click any layer group or shape row above to inspect its SVG snippet.</pre>
+            </div>
+          </div>
+
+          <!-- Entire Element SVG Markup -->
+          <div id="svg-entire-panel" class="insp-entire-panel hidden">
+            <pre id="entire-svg-output" class="code-drawer insp-full-svg-code"></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/ui/assetInspectorPage.js"></script>
+</body>
+</html>

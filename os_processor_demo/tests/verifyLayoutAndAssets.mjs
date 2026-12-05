@@ -1,6 +1,11 @@
 import { BOARD_NODES, BOARD_TRACES, BOARD_ZONES } from '../src/canvas/boardLayout.js';
 import { BASE_TIMELINE, HARDWARE_EVENTS } from '../src/core/simulationTimeline.js';
-import { SILICON_ASSET_CATALOG, ASSET_DEFINITIONS } from '../src/library/siliconAssets/index.js';
+import {
+  SILICON_ASSET_CATALOG,
+  ASSET_DEFINITIONS,
+  exportCatalogAssetToSvg,
+  buildJsExportBundle,
+} from '../src/library/siliconAssets/index.js';
 
 const errors = [];
 
@@ -122,8 +127,34 @@ if (!sysStep || sysStep.rax !== 1 || sysStep.rdi !== 1 || sysStep.rsi !== '0x7FF
   errors.push('Step 7 syscall-prep missing expected ABI register state (RAX=1, RDI=1, RSI=0x7FFD0010, RDX=2)');
 }
 
+// 5. Verify JS & SVG export (entire element + layer + per-shape) across all 45 assets
+let totalSvgShapes = 0;
+for (const item of SILICON_ASSET_CATALOG) {
+  const def = ASSET_DEFINITIONS[item.id];
+  const jsBundle = buildJsExportBundle(item, def, item.demoState);
+  if (!jsBundle.usageSnippet.includes(`create${item.id}`) || !jsBundle.svgApiSnippet.includes(item.id)) {
+    errors.push(`Invalid JS export bundle for ${item.id}`);
+  }
+  const svgRes = exportCatalogAssetToSvg(item.id, item.demoState, { background: '#070b12' });
+  if (!svgRes.svg.startsWith('<svg') || !svgRes.svg.endsWith('</svg>')) {
+    errors.push(`Invalid entire SVG output for ${item.id}`);
+  }
+  if (!svgRes.layers.length || !svgRes.flatShapes.length) {
+    errors.push(`Missing SVG layers/shapes for ${item.id}`);
+  }
+  for (const s of svgRes.flatShapes) {
+    if (!s.markup || !s.standaloneSvg.startsWith('<svg') || !s.tightSvg.startsWith('<svg')) {
+      errors.push(`Missing shape-level SVG snippets in ${item.id} (${s.id})`);
+    }
+    if (s.markup.includes('NaN') || s.markup.includes('d=""') || s.markup.includes('d="M 0 0"')) {
+      errors.push(`Malformed SVG geometry in ${item.id} (${s.id}): ${s.markup}`);
+    }
+  }
+  totalSvgShapes += svgRes.flatShapes.length;
+}
+
 if (errors.length) {
   console.error('LAYOUT & CONFORMANCE TEST FAILED:\n' + errors.map((e) => '  - ' + e).join('\n'));
   process.exit(1);
 }
-console.log(`ALL CHECKS PASSED: 45 assets, ${BOARD_ZONES.length} zones, ${nodeEntries.length} placed modules, ${BOARD_TRACES.length} non-crossing port-anchored PCB traces, 0 loose ends, 0 box collisions.`);
+console.log(`ALL CHECKS PASSED: 45 assets, ${totalSvgShapes} SVG shape/text layers verified, ${BOARD_ZONES.length} zones, ${nodeEntries.length} placed modules, ${BOARD_TRACES.length} non-crossing port-anchored PCB traces, 0 loose ends, 0 box collisions.`);

@@ -15,6 +15,7 @@ export class AssetGallery {
     this.liveWrapEl = document.getElementById('gallery-live-stage');
     this.liveTitleEl = document.getElementById('gallery-live-title');
     this.liveToggleBtn = document.getElementById('gallery-live-toggle');
+    this.liveOpenPageLink = document.getElementById('gallery-live-open-page');
     this._sharedApp = null;
     this._liveApp = null;
     this._liveInstance = null;
@@ -72,6 +73,9 @@ export class AssetGallery {
       this.liveToggleBtn?.addEventListener('click', () => {
         this._liveActive = !this._liveActive;
         this._liveInstance?.updateState?.(this._liveActive ? this._liveItem.demoState : {});
+        if (this.liveOpenPageLink) {
+          this.liveOpenPageLink.href = `./inspector.html?asset=${encodeURIComponent(this._liveItem.id)}&active=${this._liveActive ? '1' : '0'}`;
+        }
       });
     }
   }
@@ -80,17 +84,20 @@ export class AssetGallery {
     this._liveItem = item;
     this._liveActive = true;
     if (this.liveTitleEl) {
-      this.liveTitleEl.textContent = `${item.id} (${item.category}) — Live Ticker Preview`;
+      this.liveTitleEl.textContent = `${item.id} (${item.category}) — Live Preview`;
+    }
+    if (this.liveOpenPageLink) {
+      this.liveOpenPageLink.href = `./inspector.html?asset=${encodeURIComponent(item.id)}&active=1`;
     }
     if (this.codeEl) {
       this.codeEl.textContent =
 `import { Application } from 'pixi.js';
-import { create${item.id} } from './library/siliconAssets/index.js';
+import { create${item.id}, exportCatalogAssetToSvg } from './library/siliconAssets/index.js';
 
 const asset = create${item.id}();
 asset.updateState(${JSON.stringify(item.demoState)});
 app.stage.addChild(asset);
-app.ticker.add((t) => asset.tick?.(t.deltaMS / 1000, performance.now() / 1000));`;
+const { svg } = exportCatalogAssetToSvg('${item.id}', ${JSON.stringify(item.demoState)});`;
     }
     if (!this._liveApp) return;
 
@@ -186,20 +193,31 @@ app.ticker.add((t) => asset.tick?.(t.deltaMS / 1000, performance.now() / 1000));
       const toggleBtn = document.createElement('button');
       toggleBtn.className = 'mini-btn';
       toggleBtn.textContent = 'Toggle Active';
-      const liveBtn = document.createElement('button');
-      liveBtn.className = 'mini-btn';
-      liveBtn.textContent = 'Inspect Live';
-      actions.append(toggleBtn, liveBtn);
+
+      const inspectLink = document.createElement('a');
+      inspectLink.className = 'mini-btn primary';
+      inspectLink.textContent = 'Inspect ↗';
+      inspectLink.title = `Open ${item.id} in JS & SVG Export Inspector`;
+      inspectLink.href = `./inspector.html?asset=${encodeURIComponent(item.id)}&active=1`;
+      inspectLink.target = '_blank';
+      inspectLink.rel = 'noopener noreferrer';
+      actions.append(toggleBtn, inspectLink);
 
       card.append(preview, meta, actions);
       this.gridEl.appendChild(card);
 
+      preview.title = 'Click to preview in top live banner';
+      preview.addEventListener('click', () => {
+        this._mountLiveAsset(item);
+      });
+
       toggleBtn.addEventListener('click', () => {
         isDemo = !isDemo;
         preview.replaceChildren(this._snapshotAsset(item, isDemo));
+        inspectLink.href = `./inspector.html?asset=${encodeURIComponent(item.id)}&active=${isDemo ? '1' : '0'}`;
       });
 
-      liveBtn.addEventListener('click', () => {
+      inspectLink.addEventListener('click', () => {
         this._mountLiveAsset(item);
       });
     }

@@ -5,12 +5,14 @@ export * from './logicAssets.js';
 export * from './memoryAssets.js';
 export * from './osMmuAssets.js';
 export * from './busIoAssets.js';
+export * from './svgExporter.js';
 
 import * as cpu from './cpuAssets.js';
 import * as logic from './logicAssets.js';
 import * as mem from './memoryAssets.js';
 import * as osMmu from './osMmuAssets.js';
 import * as busIo from './busIoAssets.js';
+import { exportAssetToSvg } from './svgExporter.js';
 
 /**
  * Complete catalog of all 45 reusable PixiJS v8 Silicon & OS Hardware Assets.
@@ -72,3 +74,18 @@ export const SILICON_ASSET_CATALOG = [
   { id: 'BranchPredictor', category: 'Buses & I/O', factory: busIo.createBranchPredictor, desc: '2-way Y-fork track with confidence gauge and flush alert.', demoState: { mispredict: false, active: true } },
   { id: 'StatusFlagsRegister', category: 'Buses & I/O', factory: busIo.createStatusFlagsRegister, desc: '3 cockpit indicator lamps (ZF, SF, CF) from ALU.', demoState: { zf: 0, sf: 0, cf: 0, active: true } },
 ];
+
+/**
+ * Instantiate any catalog asset by ID, apply state & tick, and serialize to SVG + layers.
+ */
+export function exportCatalogAssetToSvg(assetId, state, options = {}) {
+  const entry = SILICON_ASSET_CATALOG.find((item) => item.id === assetId);
+  if (!entry) {
+    throw new Error(`Unknown silicon asset ID: ${assetId}`);
+  }
+  const instance = entry.factory();
+  const effectiveState = state !== undefined ? state : entry.demoState;
+  instance.updateState?.(effectiveState);
+  instance.tick?.(options.dt ?? 0.016, options.elapsed ?? 1.2);
+  return exportAssetToSvg(instance, { assetId: entry.id, ...options });
+}
