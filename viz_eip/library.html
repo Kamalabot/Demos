@@ -18,6 +18,7 @@
       <button id="lib-zoom-in">+ Zoom In</button>
       <button id="lib-zoom-out">- Zoom Out</button>
       <button id="lib-theme">Theme: Dark HUD</button>
+      <button id="lib-open-export" class="primary-play">{ } JS &amp; SVG Export</button>
     </header>
 
     <main class="layout">
@@ -50,7 +51,15 @@
         </div>
       </section>
 
-      <aside class="detail-pane" id="detail-pane"></aside>
+      <aside class="detail-pane" id="detail-pane">
+        <div class="detail-pane-tabs">
+          <button id="dtab-overview" class="active">Details &amp; JSON</button>
+          <button id="dtab-export">JS &amp; SVG Export</button>
+          <button id="dtab-expand" title="Toggle wider inspector panel">⤢</button>
+        </div>
+        <div id="detail-overview-pane"></div>
+        <div id="detail-export-pane" class="hidden"></div>
+      </aside>
     </main>
 
     <script type="module" src="/src/libraryPage.js"></script>

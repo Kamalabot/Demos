@@ -19,9 +19,9 @@ export class ChannelView {
     this.container = new Container({ label: `ch:${channelSpec.id}` });
 
     this.points = this.computeOrthogonalPoints(fromPt, toPt, channelSpec.channelType);
-    this.pipeGraphic = new Graphics();
-    this.chevronGraphic = new Graphics();
-    this.notchesGraphic = new Graphics();
+    this.pipeGraphic = new Graphics({ label: 'channel-pipe' });
+    this.chevronGraphic = new Graphics({ label: 'flow-chevrons' });
+    this.notchesGraphic = new Graphics({ label: 'guaranteed-notches' });
 
     this.container.addChild(this.pipeGraphic, this.notchesGraphic, this.chevronGraphic);
 

@@ -85,9 +85,10 @@ export class PacketActorManager {
     const root = new Container({ label: pkt.id });
     const shapeKind = pkt.isPoison ? 'POISON' : pkt.isClaimTicket ? 'CLAIM_TICKET' : pkt.msgType;
     const body = this.pool.acquirePacketGraphic(shapeKind);
-    const overlay = new Graphics();
+    const overlay = new Graphics({ label: 'packet-overlay' });
 
     const badge = new Text({
+      label: 'packet-badge',
       text: this.computeBadgeLabel(pkt),
       resolution: getCrispTextResolution(),
       roundPixels: true,

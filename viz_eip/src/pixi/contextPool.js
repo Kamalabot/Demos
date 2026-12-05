@@ -80,7 +80,7 @@ export class ContextPool {
    */
   acquirePacketGraphic(kind) {
     const ctx = this.packets[kind] ?? this.packets.EVENT;
-    const g = new Graphics(ctx);
+    const g = new Graphics({ context: ctx, label: `packet-${String(kind).toLowerCase()}` });
     g.pivot.set(GEOMETRY_SPECS.PACKET.pivotX, GEOMETRY_SPECS.PACKET.pivotY);
     return g;
   }
@@ -92,6 +92,6 @@ export class ContextPool {
    */
   createPortGraphic(role) {
     const ctx = this.ports[role] ?? this.ports.OUT;
-    return new Graphics(ctx);
+    return new Graphics({ context: ctx, label: `port-${String(role).toLowerCase()}` });
   }
 }

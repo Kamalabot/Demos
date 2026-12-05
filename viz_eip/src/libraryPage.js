@@ -6,9 +6,9 @@
  * its exact Input -> Mechanism -> Output behavior.
  */
 
-import { Application } from 'pixi.js';
+import { Application, Container, Graphics, Text } from 'pixi.js';
 import { defaultLogger } from './core/logger.js';
-import { resolveTheme } from './core/tokens.js';
+import { getCrispTextResolution, resolveTheme } from './core/tokens.js';
 import { EIP_CATALOG } from './core/eipCatalog.js';
 import { VirtualClock } from './core/clock.js';
 import { SimEngine } from './engine/simEngine.js';
@@ -20,6 +20,8 @@ import { EipNodeView } from './pixi/eipNodeView.js';
 import { ChannelView } from './pixi/channelView.js';
 import { PacketActorManager } from './pixi/packetActorView.js';
 import { FilterEffectsManager } from './augmented/filterEffects.js';
+import { LibraryExportPanel } from './augmented/libraryExportPanel.js';
+import { pixiColorToHex } from './augmented/svgExporter.js';
 
 const ARCH_LIBRARY = [
   {
@@ -210,7 +212,8 @@ class ComponentLibraryApp {
   constructor() {
     this.hostEl = document.getElementById('inspect-canvas-host');
     this.listEl = document.getElementById('catalog-list');
-    this.detailEl = document.getElementById('detail-pane');
+    this.detailEl = document.getElementById('detail-overview-pane');
+    this.exportPaneEl = document.getElementById('detail-export-pane');
     this.lodPillEl = document.getElementById('inspect-lod-pill');
     this.searchEl = /** @type {HTMLInputElement} */ (document.getElementById('lib-search'));
     this.catFilterEl = /** @type {HTMLSelectElement} */ (document.getElementById('lib-cat-filter'));
@@ -220,9 +223,13 @@ class ComponentLibraryApp {
     this.activeFault = 'healthy';
     this.themeName = /** @type {'dark-hud' | 'light-print'} */ ('dark-hud');
     this.theme = resolveTheme(this.themeName);
+    this.detailMode = /** @type {'overview' | 'export'} */ ('overview');
+    this.currentMeta = null;
+    this.currentSpec = null;
 
     this.nodeViews = new Map();
     this.channelViews = new Map();
+    this.exportPanel = new LibraryExportPanel(this.exportPaneEl, () => this.getExportContext());
   }
 
   async init() {
@@ -365,6 +372,8 @@ class ComponentLibraryApp {
     }
 
     const { spec, detailMeta } = result;
+    this.currentMeta = detailMeta;
+    this.currentSpec = spec;
     this.renderDetailCard(detailMeta, spec);
     this.simEngine = new SimEngine(spec, { logger: defaultLogger });
 
@@ -398,6 +407,9 @@ class ComponentLibraryApp {
 
     this.clock.seek(0);
     this.viewportRig.fitBounds(this.getCurrentBounds(), 48, true);
+    if (this.detailMode === 'export') {
+      this.exportPanel.render();
+    }
   }
 
   buildArchSandbox(faults) {
@@ -740,11 +752,80 @@ class ComponentLibraryApp {
     this.packetActors.sync(this.simEngine.packets, this.channelViews, simTimeMs);
   }
 
+  buildPacketPreviewContainer(packetId) {
+    const root = new Container({ label: `packet-${packetId.toLowerCase()}` });
+    const body = this.pool.acquirePacketGraphic(packetId);
+    const overlay = new Graphics({ label: 'packet-overlay' });
+    if (packetId === 'EVENT') {
+      overlay.circle(0, 0, 22).stroke({ width: 1.6, color: this.theme.event, alpha: 0.75 });
+    } else if (packetId === 'DOCUMENT') {
+      overlay.moveTo(-16, 10).lineTo(14, 10).stroke({ width: 1.4, color: 0xa7f3d0, alpha: 0.7 });
+    } else if (packetId === 'POISON') {
+      overlay.circle(-8, -21, 3.5).fill(this.theme.critical);
+      overlay.circle(2, -21, 3.5).fill(this.theme.critical);
+      overlay.circle(12, -21, 3.5).fill(this.theme.critical);
+    }
+    const badge = new Text({
+      label: 'packet-badge',
+      text: packetId === 'CLAIM_TICKET' ? 'TICKET' : packetId === 'POISON' ? 'POISON!' : packetId,
+      resolution: getCrispTextResolution(),
+      roundPixels: true,
+      style: { fontFamily: 'monospace', fontSize: 8.5, fontWeight: '700', fill: 0xffffff },
+    });
+    badge.anchor.set(0.5);
+    root.addChild(body, overlay, badge);
+    return root;
+  }
+
+  getExportContext() {
+    const specNode = this.currentSpec?.primitives?.[0]
+      ?? this.currentSpec?.standaloneEip?.find((n) => n.id === 'target_asset')
+      ?? this.currentSpec?.standaloneEip?.[0]
+      ?? null;
+
+    let container = null;
+    if (this.activeTab === 'pkt') {
+      const livePkt = [...this.packetActors.views.values()][0]?.root;
+      container = livePkt || this.buildPacketPreviewContainer(this.selectedId);
+    } else {
+      container = this.nodeViews.get('target_asset')?.container
+        ?? [...this.nodeViews.values()][0]?.container
+        ?? null;
+    }
+
+    return {
+      tab: this.activeTab,
+      id: this.selectedId,
+      label: this.currentMeta?.label ?? this.selectedId,
+      container,
+      fullSceneContainer: this.zLayers?.viewport ?? null,
+      specNode,
+      packetMeta: this.activeTab === 'pkt' ? this.currentMeta : null,
+      themeName: this.themeName,
+      themeBgHex: pixiColorToHex(this.theme.bgColor, '#0b1020'),
+    };
+  }
+
+  switchDetailMode(mode) {
+    this.detailMode = mode;
+    const isExp = mode === 'export';
+    document.getElementById('dtab-overview')?.classList.toggle('active', !isExp);
+    document.getElementById('dtab-export')?.classList.toggle('active', isExp);
+    this.detailEl.classList.toggle('hidden', isExp);
+    this.exportPaneEl.classList.toggle('hidden', !isExp);
+    if (isExp) {
+      this.exportPanel.render();
+    }
+  }
+
   renderDetailCard(meta, spec) {
     const jsonPreview = JSON.stringify(spec.primitives[0] ?? spec.standaloneEip[1] ?? meta, null, 2);
     this.detailEl.innerHTML = `
       <h2 class="detail-title">${meta.label}</h2>
       <div class="detail-sub">${meta.kind ?? meta.category ?? 'PACKET ACTOR'} · ${meta.variant ?? meta.id}</div>
+      <div class="exp-row" style="margin-bottom:10px">
+        <button id="ov-open-export" class="exp-btn primary" style="flex:1">{ } Open JS &amp; SVG Layer Export →</button>
+      </div>
       ${
         meta.io
           ? `<div class="meta-card" style="border-color:#38bdf8"><div class="meta-label" style="color:#38bdf8">INPUT -> MECHANISM -> OUTPUT</div><div>${meta.io}</div></div>`
@@ -773,6 +854,9 @@ class ComponentLibraryApp {
       <div class="meta-label" style="margin-top:12px">L0 DECLARATIVE JSON SPEC</div>
       <pre class="json-box">${jsonPreview}</pre>
     `;
+    this.detailEl.querySelector('#ov-open-export')?.addEventListener('click', () => {
+      this.switchDetailMode('export');
+    });
   }
 
   bindEvents() {
@@ -840,6 +924,17 @@ class ComponentLibraryApp {
       this.zLayers.redrawGrid(this.theme);
       themeBtn.textContent = this.themeName === 'dark-hud' ? 'Theme: Dark HUD' : 'Theme: Light Print';
       this.mountSelectedAsset();
+    });
+
+    document.getElementById('dtab-overview')?.addEventListener('click', () => this.switchDetailMode('overview'));
+    document.getElementById('dtab-export')?.addEventListener('click', () => this.switchDetailMode('export'));
+    document.getElementById('lib-open-export')?.addEventListener('click', () => this.switchDetailMode('export'));
+    document.getElementById('dtab-expand')?.addEventListener('click', (e) => {
+      const layoutEl = document.querySelector('main.layout');
+      layoutEl?.classList.toggle('expanded-detail');
+      const expanded = layoutEl?.classList.contains('expanded-detail');
+      e.currentTarget.textContent = expanded ? '⤡' : '⤢';
+      setTimeout(() => this.viewportRig?.fitBounds(this.getCurrentBounds(), 48, true), 180);
     });
   }
 }

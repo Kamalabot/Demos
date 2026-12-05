@@ -70,33 +70,37 @@ export class ArchPrimitiveView {
     this.container = new Container({ label: `arch:${specNode.id}` });
     this.container.position.set(specNode.position.x, specNode.position.y);
 
-    this.chassis = new Graphics();
-    this.dynamicLayer = new Graphics();
-    this.mesoContainer = new Container({ label: 'lod:meso' });
-    this.microContainer = new Container({ label: 'lod:micro', visible: false });
+    this.chassis = new Graphics({ label: 'chassis' });
+    this.dynamicLayer = new Graphics({ label: 'dynamic-telemetry' });
+    this.mesoContainer = new Container({ label: 'lod-meso' });
+    this.microContainer = new Container({ label: 'lod-micro', visible: false });
 
     this.container.addChild(this.chassis, this.dynamicLayer, this.mesoContainer, this.microContainer);
 
     const res = getCrispTextResolution();
     this.statusText = new Text({
+      label: 'status-label',
       text: 'HEALTHY',
       resolution: res,
       roundPixels: true,
       style: { fontFamily: 'monospace', fontSize: 10, fontWeight: '700', fill: theme.healthy },
     });
     this.metricsText = new Text({
+      label: 'metrics-readout',
       text: '',
       resolution: res,
       roundPixels: true,
       style: { fontFamily: 'monospace', fontSize: 9.5, fill: theme.textSecondary },
     });
     this.centerReadout = new Text({
+      label: 'center-readout',
       text: '',
       resolution: res,
       roundPixels: true,
       style: { fontFamily: 'monospace', fontSize: 9.5, fontWeight: '700', fill: theme.textPrimary },
     });
     this.auxReadout = new Text({
+      label: 'aux-readout',
       text: '',
       resolution: res,
       roundPixels: true,
@@ -145,6 +149,7 @@ export class ArchPrimitiveView {
   buildLabels() {
     const res = getCrispTextResolution();
     const title = new Text({
+      label: 'title-label',
       text: this.spec.label,
       resolution: res,
       roundPixels: true,
@@ -158,6 +163,7 @@ export class ArchPrimitiveView {
     title.position.set(20, 8);
 
     const variantBadge = new Text({
+      label: 'variant-badge',
       text: `${this.spec.kind.replace('_', ' ').toUpperCase()} · ${this.spec.variant}`,
       resolution: res,
       roundPixels: true,

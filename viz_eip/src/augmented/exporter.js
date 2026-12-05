@@ -8,6 +8,8 @@
 
 import { defaultLogger } from '../core/logger.js';
 
+export * from './svgExporter.js';
+
 /**
  * Captures the current PixiJS canvas frame as a PNG download in browser environments.
  * @param {import('pixi.js').Application} app

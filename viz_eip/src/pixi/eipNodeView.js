@@ -39,15 +39,16 @@ export class EipNodeView {
     this.container = new Container({ label: `eip:${specNode.id}` });
     this.container.position.set(specNode.position.x, specNode.position.y);
 
-    this.chassis = new Graphics();
-    this.glyph = new Graphics();
-    this.dynamicOverlay = new Graphics();
-    this.mesoContainer = new Container({ label: 'lod:meso' });
-    this.microContainer = new Container({ label: 'lod:micro', visible: false });
+    this.chassis = new Graphics({ label: 'chassis' });
+    this.glyph = new Graphics({ label: 'gregorgram-glyph' });
+    this.dynamicOverlay = new Graphics({ label: 'dynamic-telemetry' });
+    this.mesoContainer = new Container({ label: 'lod-meso' });
+    this.microContainer = new Container({ label: 'lod-micro', visible: false });
 
     this.container.addChild(this.chassis, this.glyph, this.dynamicOverlay, this.mesoContainer, this.microContainer);
 
     this.countText = new Text({
+      label: 'counter-badge',
       text: '0',
       resolution: getCrispTextResolution(),
       roundPixels: true,
@@ -208,6 +209,7 @@ export class EipNodeView {
   buildLabels() {
     const res = getCrispTextResolution();
     const title = new Text({
+      label: 'title-label',
       text: this.spec.label ?? this.catalogMeta.label,
       resolution: res,
       roundPixels: true,
@@ -217,6 +219,7 @@ export class EipNodeView {
     title.position.set(this.width / 2, 15);
 
     const catTag = new Text({
+      label: 'category-label',
       text: `EIP · ${this.catalogMeta.category}`,
       resolution: res,
       roundPixels: true,
@@ -230,6 +233,7 @@ export class EipNodeView {
 
     if (this.spec.rule) {
       const ruleTxt = new Text({
+        label: 'rule-label',
         text: this.spec.rule,
         resolution: res,
         roundPixels: true,
